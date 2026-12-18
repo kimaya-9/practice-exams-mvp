@@ -30,8 +30,15 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
+# env files: never commit real keys (.env.local etc.)
 .env*
+.env.local
+# ...but DO commit the template without secrets
+!.env.example
+
+# test output (Playwright, evals)
+/test-results/
+/playwright-report/
 
 # vercel
 .vercel
