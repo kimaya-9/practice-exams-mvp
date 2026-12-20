@@ -15,6 +15,9 @@ Parents create AI-generated practice exams for their children, check and edit th
 - Test: `npm test` (Jest, set up in build plan Phase 7)
 - Browser/E2E tests: `npx playwright test` (Phase 7)
 - Validate specs: `openspec validate --all --strict --no-interactive`
+- CI (`.github/workflows/ci.yml`, every PR and push to `main`): `npm ci` → lint → build → validate specs. Stop `npm run dev` before `npm ci` on Windows.
+- Health: `/api/health` (live: https://preppilot-lac-nine.vercel.app/api/health), checked every 3 hours by `.github/workflows/health-check.yml`
+- Deploy: merge to `main` → Vercel deploys automatically. Steps and rollback: README "Deployment".
 
 ## Constraints
 - Stack is decided, do not change without asking: Next.js (JavaScript, App Router), Tailwind + shadcn/ui, Supabase (Postgres + Auth, Frankfurt), Anthropic Claude via `AI_MODEL` (default `claude-haiku-5-5`). Next.js API routes only for the AI call and account deletion.
@@ -31,10 +34,11 @@ Parents create AI-generated practice exams for their children, check and edit th
 
 ## Changes
 - `add-preppilot-shell` ← `docs/preppilot-shell.md`
+- `add-deployment-foundation`: Vercel, `/api/health`, CI, scheduled health check (course exercise)
 - `add-auth`, `add-exam-generation`, `add-exam-review`, `add-print-and-delete-account` ← `docs/preppilot-slice.md`
 
 ## Later (no OpenSpec change yet)
-- `docs/preppilot-next.md`: limits, worksheet upload, payments, progress tracking, polish, deploy
+- `docs/preppilot-next.md`: limits, worksheet upload, payments, progress tracking, polish, pre-push hook, observability
 
 ## Reference (local only, gitignored: course material, never commit)
 - `private-docs/MVP-BUILD-PLAN.md`: what to build (product, stack, phases, acceptance criteria)

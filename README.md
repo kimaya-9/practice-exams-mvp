@@ -19,6 +19,7 @@ Parents spend a lot of time putting practice exams together: searching for works
 | AI | Anthropic Claude (`claude-haiku-5-5`), with a free demo mode |
 | Specs | OpenSpec |
 | Tests | Jest + Playwright |
+| Hosting + CI | Vercel + GitHub Actions |
 
 ## Run it locally
 
@@ -52,14 +53,49 @@ Parents spend a lot of time putting practice exams together: searching for works
 | `npm run build` | Build the app for production |
 | `openspec validate --all --strict --no-interactive` | Check the specs |
 
+## Deployment
+
+**Live app:** https://preppilot-lac-nine.vercel.app/
+**Health check:** https://preppilot-lac-nine.vercel.app/api/health
+
+The app runs on [Vercel](https://vercel.com) (project `preppilot`), connected to this GitHub repository. Every merge to `main` goes live automatically. Nobody deploys by hand.
+
+### How a change goes live
+1. **Branch:** `git switch -c <change-name>`. Never work on `main`.
+2. **Push and open a pull request** against `main`.
+3. **Wait for two things on the PR:**
+   - ✅ **CI check** (`.github/workflows/ci.yml`, job `check`): `npm ci` → lint → build → OpenSpec validation. Red = fix it first; click the failing step to see why.
+   - 🔍 **Vercel preview:** a test copy of the app. Open `<preview-url>/api/health`; it should show `"environment": "preview"`.
+4. **Merge the PR.** Vercel builds and deploys `main` to production in about a minute.
+5. **Verify:** open https://preppilot-lac-nine.vercel.app/api/health. It should show `"status": "ok"`, `"environment": "production"` and the new short commit id (compare with `git log --oneline -1` on `main`).
+
+### Monitoring
+- `.github/workflows/health-check.yml` calls `/api/health` **every 3 hours**. If the site is down or not "ok", the run fails and GitHub emails the repository owner.
+- Run it any time: GitHub → **Actions** → **Health check** → **Run workflow**.
+- GitHub pauses scheduled workflows after 60 days without activity in the repo. Any commit, or a manual run, turns it back on.
+
+### Roll back a bad deployment
+- **Fastest:** Vercel → project `preppilot` → **Deployments** → choose the last good one → **⋯** → **Instant Rollback**. The site switches back within seconds.
+- **Then fix the code:** `git revert <commit>` on a new branch → PR → merge. That deploys the fixed version normally.
+
+### Make the CI check required (one-time setting)
+GitHub → **Settings** → **Rules** → **Rulesets** → **New branch ruleset** → name `main`, Enforcement **Active**, target branch **Default** → tick **Require status checks to pass** → **Add checks** → `check` → **Create**.
+(On a *private* repository with a free GitHub account, GitHub doesn't enforce rulesets. Then the rule is simply: never merge a PR with a red check.)
+
+### Settings on Vercel
+| Name | Value | Note |
+|---|---|---|
+| `AI_MODE` | `demo` | No AI costs. Secrets (Supabase, Anthropic) are added here later, never in the repo. |
+
 ## Status
 | Part | Status |
 |---|---|
 | Project setup (Next.js, Tailwind, shadcn/ui) | ✅ |
 | Specs and agent docs (OpenSpec, AGENTS.md) | ✅ |
 | Branded app shell (logo, colours, header, placeholder pages) | ✅ |
+| Deployment (Vercel, health check, CI, scheduled monitoring) | ✅ |
 | Login, database, exam generation, review, print | ⏳ |
-| Tests, evals, CI, observability | ⏳ |
+| Tests, evals, observability | ⏳ |
 
 ## Project docs
 - [`AGENTS.md`](AGENTS.md): rules and commands for AI coding agents
