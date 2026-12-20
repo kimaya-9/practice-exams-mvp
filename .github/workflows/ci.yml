@@ -1,0 +1,34 @@
+# CI: checks every pull request and every push to main.
+# Green = safe to merge. Red = look at the failing step before merging.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build
+        run: npm run build
+
+      - name: Validate OpenSpec specs
+        # Same OpenSpec version as on the owner's computer, so results match.
+        run: npx -y @fission-ai/openspec@2.4.1 validate --all --strict --no-interactive
