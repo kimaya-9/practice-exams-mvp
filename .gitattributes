@@ -1,0 +1,8 @@
+# Store all text files with LF line endings in Git, on every computer
+* text=auto eol=lf
+
+# Binary files: never change them
+*.png binary
+*.jpg binary
+*.ico binary
+*.woff2 binary
