@@ -36,6 +36,9 @@ yarn-error.log*
 # ...but DO commit the template without secrets
 !.env.example
 
+# Claude Code local preview config (machine-specific)
+/.claude/launch.json
+
 # course material: local only, never on GitHub
 /private-docs/
 
