@@ -1,3 +1,5 @@
+<p align="center"><img src="public/logo.svg" width="96" alt="PrepPilot logo: a sky-blue pencil with orange wings"></p>
+
 # PrepPilot
 
 **AI practice exams that parents check before their child sees them.**
@@ -55,7 +57,7 @@ Parents spend a lot of time putting practice exams together: searching for works
 |---|---|
 | Project setup (Next.js, Tailwind, shadcn/ui) | ✅ |
 | Specs and agent docs (OpenSpec, AGENTS.md) | ✅ |
-| Branded app shell | ⏳ |
+| Branded app shell (logo, colours, header, placeholder pages) | ✅ |
 | Login, database, exam generation, review, print | ⏳ |
 | Tests, evals, CI, observability | ⏳ |
 
