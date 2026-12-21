@@ -1,5 +1,5 @@
 // Regression test for the open-redirect bug Copilot found in PR #6.
-// Run with: node --test tests/
+// Run with: node --test
 // (Uses Node's built-in test runner until Jest arrives in build plan Phase 7.)
 import { test } from "node:test";
 import assert from "node:assert/strict";

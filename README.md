@@ -65,7 +65,7 @@ Parents spend a lot of time putting practice exams together: searching for works
 | `npm run seed` | Create or reset the demo parent `demo@example.com` with two sample exams |
 | `npm run lint` | Check code style |
 | `npm run build` | Build the app for production |
-| `node --test tests/` | Run the regression tests (Jest replaces this in a later phase) |
+| `node --test` | Run the regression tests (Jest replaces this in a later phase) |
 | `openspec validate --all --strict --no-interactive` | Check the specs |
 
 ## Deployment

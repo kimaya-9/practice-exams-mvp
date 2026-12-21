@@ -28,7 +28,7 @@ jobs:
 
       - name: Regression tests
         # Node's built-in test runner; Jest replaces it in build plan Phase 7.
-        run: node --test tests/
+        run: node --test
 
       - name: Build
         run: npm run build
