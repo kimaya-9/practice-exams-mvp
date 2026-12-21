@@ -22,8 +22,8 @@
 
 ## 4. Demo seed
 
-- [ ] 4.1 Add `scripts/seed-demo.mjs` and `npm run seed` (`node --env-file=.env.local`); verify a first run creates the demo parent with one approved and one draft exam of 5 questions each, and a second run leaves exactly two exams
-- [ ] 4.2 Verify the script stops with an error and creates nothing when `DEMO_USER_PASSWORD` is empty
+- [x] 4.1 Add `scripts/seed-demo.mjs` and `npm run seed` (`node --env-file=.env.local`); verify a first run creates the demo parent with one approved and one draft exam of 5 questions each, and a second run leaves exactly two exams
+- [x] 4.2 Verify the script stops with an error and creates nothing when `DEMO_USER_PASSWORD` is empty
 
 ## 5. Data rules and privacy checks
 
