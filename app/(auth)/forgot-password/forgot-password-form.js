@@ -1,0 +1,20 @@
+"use client";
+
+import { useActionState } from "react";
+import { Button } from "@/components/ui/button";
+import { Field, FormMessage } from "@/components/auth-form";
+import { requestPasswordReset } from "../actions";
+
+export function ForgotPasswordForm() {
+  const [state, formAction, pending] = useActionState(requestPasswordReset, {});
+
+  return (
+    <form action={formAction} className="space-y-4">
+      <Field id="email" label="Email" type="email" autoComplete="email" required />
+      <FormMessage error={state.error} message={state.message} />
+      <Button type="submit" size="lg" className="w-full" disabled={pending}>
+        {pending ? "Sending…" : "Send reset link"}
+      </Button>
+    </form>
+  );
+}

@@ -1,0 +1,71 @@
+import Link from "next/link";
+import { cn } from "@/lib/utils";
+
+// Small building blocks shared by the sign-in, sign-up and password pages,
+// so they all look the same and match the PrepPilot shell.
+
+export function AuthCard({ title, description, children, footer }) {
+  return (
+    <section className="mx-auto w-full max-w-sm space-y-6">
+      <div className="space-y-2">
+        <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
+        {description && <p className="text-muted-foreground">{description}</p>}
+      </div>
+      <div className="rounded-xl border bg-card p-6 shadow-sm">{children}</div>
+      {footer && (
+        <div className="space-y-1 text-center text-sm text-muted-foreground">{footer}</div>
+      )}
+    </section>
+  );
+}
+
+export function Field({ label, id, className, ...inputProps }) {
+  return (
+    <div className="space-y-1.5">
+      <label htmlFor={id} className="text-sm font-medium">
+        {label}
+      </label>
+      <input
+        id={id}
+        name={id}
+        className={cn(
+          "h-10 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none transition-colors",
+          "placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50",
+          "aria-invalid:border-destructive",
+          className
+        )}
+        {...inputProps}
+      />
+    </div>
+  );
+}
+
+// Red box for errors, green-blue box for confirmations. role="alert" makes
+// screen readers announce it.
+// Optional children (e.g. a helpful link) are shown under the error text.
+export function FormMessage({ error, message, children }) {
+  if (error) {
+    return (
+      <div role="alert" className="space-y-1 rounded-lg bg-destructive/10 px-3 py-2 text-sm">
+        <p className="text-destructive">{error}</p>
+        {children && <p className="text-foreground">{children}</p>}
+      </div>
+    );
+  }
+  if (message) {
+    return (
+      <p role="status" className="rounded-lg bg-primary/10 px-3 py-2 text-sm text-foreground">
+        {message}
+      </p>
+    );
+  }
+  return null;
+}
+
+export function TextLink({ href, children }) {
+  return (
+    <Link href={href} className="font-medium text-primary underline-offset-4 hover:underline">
+      {children}
+    </Link>
+  );
+}

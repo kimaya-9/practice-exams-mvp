@@ -14,11 +14,11 @@
 
 ## 3. Auth pages
 
-- [ ] 3.1 Add server actions for sign-in, sign-up, sign-out, forgot and reset password, with safe `next` handling (only paths starting with a single `/`); verify `/login?next=//evil.com` lands on `/` after sign-in
-- [ ] 3.2 Replace `/login` with the sign-in form (email, password, generic error, links to sign-up and forgot password) in the shell's style; verify the "Successful sign-in", "Return to the requested page" and "Wrong password" scenarios
-- [ ] 3.3 Add `/signup` (min. 8 characters, error for short password and existing email); verify the three sign-up scenarios
-- [ ] 3.4 Add `/forgot-password`, `/auth/confirm` route and `/reset-password`; verify a reset email arrives, the link opens `/reset-password`, the new password works, and `/reset-password` without a session shows the "request a new link" message
-- [ ] 3.5 Replace `/account` with email + "Sign out"; verify the "Account shows email", "Sign out" and "Back button after sign-out" scenarios
+- [x] 3.1 Add server actions for sign-in, sign-up, sign-out, forgot and reset password, with safe `next` handling (only paths starting with a single `/`); verify `/login?next=//evil.com` lands on `/` after sign-in
+- [x] 3.2 Replace `/login` with the sign-in form (email, password, generic error, links to sign-up and forgot password) in the shell's style; verify the "Successful sign-in", "Return to the requested page" and "Wrong password" scenarios
+- [x] 3.3 Add `/signup` (min. 8 characters, error for short password and existing email); verify the three sign-up scenarios
+- [x] 3.4 Add `/forgot-password`, `/auth/confirm` route and `/reset-password`; verify a reset email arrives, the link opens `/reset-password`, the new password works, and `/reset-password` without a session shows the "request a new link" message
+- [x] 3.5 Replace `/account` with email + "Sign out"; verify the "Account shows email", "Sign out" and "Back button after sign-out" scenarios
 
 ## 4. Demo seed
 
