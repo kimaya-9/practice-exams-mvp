@@ -112,13 +112,11 @@ export async function requestPasswordReset(_prevState, formData) {
 
   const supabase = await createClient();
   const redirectTo = `${await siteOrigin()}/auth/confirm?next=/reset-password`;
-  const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo });
+  // The result is ignored on purpose. Supabase only sends (and only rate-limits)
+  // emails for existing accounts, so any different answer, even "too many
+  // emails", would tell a stranger that this email has an account.
+  await supabase.auth.resetPasswordForEmail(email, { redirectTo });
 
-  if (error?.code === "over_email_send_rate_limit") {
-    return { error: "Too many emails were sent. Please wait a few minutes and try again." };
-  }
-
-  // Same answer whether or not the email has an account.
   return {
     message: "If an account exists for this email, we sent a reset link.",
   };

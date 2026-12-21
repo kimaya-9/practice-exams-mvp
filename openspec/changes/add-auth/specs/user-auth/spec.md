@@ -54,6 +54,10 @@ A parent SHALL be able to request a password-reset email at `/forgot-password`. 
 - **WHEN** a visitor enters an email on `/forgot-password` and submits
 - **THEN** the page shows "If an account exists for this email, we sent a reset link."
 
+#### Scenario: Repeated reset requests reveal nothing
+- **WHEN** a visitor requests reset links for the same email several times in a row, so the email provider's sending limit is reached
+- **THEN** the page still shows "If an account exists for this email, we sent a reset link.", exactly as for an email without an account
+
 #### Scenario: Set a new password
 - **WHEN** a parent opens a valid reset link and enters a new password of 8 or more characters on `/reset-password`
 - **THEN** the password is changed, they are signed in and `/` opens
