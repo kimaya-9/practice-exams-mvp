@@ -27,15 +27,15 @@
 
 ## 5. Data rules and privacy checks
 
-- [ ] 5.1 In the SQL Editor, verify constraints: `num_questions` 4 and 21 refused, difficulty `extreme` refused, duplicate question number refused
-- [ ] 5.2 Verify the draft-on-edit trigger: update a question of the demo's approved exam, its status becomes `draft` (then re-run `npm run seed`)
-- [ ] 5.3 Verify RLS: sign up a second parent, query the demo parent's exam id from that session → no rows; signed-out query → no rows
-- [ ] 5.4 Verify cascade: create a throwaway user with one exam, delete the user in the Supabase dashboard → its exam and questions are gone
+- [x] 5.1 In the SQL Editor, verify constraints: `num_questions` 4 and 21 refused, difficulty `extreme` refused, duplicate question number refused
+- [x] 5.2 Verify the draft-on-edit trigger: update a question of the demo's approved exam, its status becomes `draft` (then re-run `npm run seed`)
+- [x] 5.3 Verify RLS: sign up a second parent, query the demo parent's exam id from that session → no rows; signed-out query → no rows
+- [x] 5.4 Verify cascade: create a throwaway user with one exam, delete the user in the Supabase dashboard → its exam and questions are gone
 
 ## 6. Docs and integration
 
-- [ ] 6.1 Update `README.md`: Supabase setup steps, `npm run seed`, env var table on Vercel, status row; verify the steps work from a fresh `.env.local`
-- [ ] 6.2 Run `npm run lint`, `npm run build` and `openspec validate --all --strict --no-interactive`; verify all pass and the build output contains no `SUPABASE_SECRET`
+- [x] 6.1 Update `README.md`: Supabase setup steps, `npm run seed`, env var table on Vercel, status row; verify the steps work from a fresh `.env.local`
+- [x] 6.2 Run `npm run lint`, `npm run build` and `openspec validate --all --strict --no-interactive`; verify all pass and the build output contains no `SUPABASE_SECRET`
 - [ ] 6.3 Owner: add `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` on Vercel (Production + Preview); verify the PR's preview URL redirects `/` to `/login` and the demo parent can sign in there
 
 ## Workflow follow-up
