@@ -19,6 +19,7 @@
 - [x] 3.3 Add `/signup` (min. 8 characters, error for short password and existing email); verify the three sign-up scenarios
 - [x] 3.4 Add `/forgot-password`, `/auth/confirm` route and `/reset-password`; verify a reset email arrives, the link opens `/reset-password`, the new password works, and `/reset-password` without a session shows the "request a new link" message
 - [x] 3.5 Replace `/account` with email + "Sign out"; verify the "Account shows email", "Sign out" and "Back button after sign-out" scenarios
+- [x] 3.6 Add an eye button to every password field (sign-in, sign-up, new password); verify the "Show and hide the password" and "Hidden by default" scenarios
 
 ## 4. Demo seed
 

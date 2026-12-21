@@ -2,7 +2,8 @@
 
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
-import { Field, FormMessage, TextLink } from "@/components/auth-form";
+import { FormMessage, TextLink } from "@/components/auth-form";
+import { PasswordField } from "@/components/password-field";
 import { updatePassword } from "../actions";
 
 export function ResetPasswordForm() {
@@ -10,10 +11,9 @@ export function ResetPasswordForm() {
 
   return (
     <form action={formAction} className="space-y-4">
-      <Field
+      <PasswordField
         id="password"
         label="New password (at least 8 characters)"
-        type="password"
         autoComplete="new-password"
         minLength={8}
         required

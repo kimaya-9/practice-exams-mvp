@@ -62,6 +62,17 @@ A parent SHALL be able to request a password-reset email at `/forgot-password`. 
 - **WHEN** a visitor opens `/reset-password` without a valid reset session
 - **THEN** no password can be changed and the page offers a link to request a new reset email
 
+### Requirement: Show password while typing
+Every password field (sign-in, sign-up, new password) SHALL have an eye button that switches between hidden and visible text, so a parent can check what they typed. The password SHALL be hidden when the page opens.
+
+#### Scenario: Show and hide the password
+- **WHEN** a parent types a password and clicks the eye button
+- **THEN** the password is shown as plain text, and clicking again hides it
+
+#### Scenario: Hidden by default
+- **WHEN** a page with a password field opens
+- **THEN** the password field hides what is typed
+
 ### Requirement: Protected pages
 Every page except `/login`, `/signup`, `/forgot-password`, `/reset-password` and `/api/health` SHALL require a signed-in parent. A signed-out visitor SHALL be redirected to `/login`, remembering the requested page.
 

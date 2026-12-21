@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, FormMessage } from "@/components/auth-form";
+import { PasswordField } from "@/components/password-field";
 import { signUp } from "../actions";
 
 export function SignupForm() {
@@ -18,10 +19,9 @@ export function SignupForm() {
         required
         defaultValue={state.email}
       />
-      <Field
+      <PasswordField
         id="password"
         label="Password (at least 8 characters)"
-        type="password"
         autoComplete="new-password"
         minLength={8}
         required

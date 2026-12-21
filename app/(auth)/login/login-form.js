@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Field, FormMessage, TextLink } from "@/components/auth-form";
+import { PasswordField } from "@/components/password-field";
 import { signIn } from "../actions";
 
 export function LoginForm() {
@@ -22,10 +23,9 @@ export function LoginForm() {
         required
         defaultValue={state.email}
       />
-      <Field
+      <PasswordField
         id="password"
         label="Password"
-        type="password"
         autoComplete="current-password"
         required
       />

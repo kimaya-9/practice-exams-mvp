@@ -19,23 +19,20 @@ export function AuthCard({ title, description, children, footer }) {
   );
 }
 
+// Shared look of every text input on the auth pages.
+export const inputClassName = cn(
+  "h-10 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none transition-colors",
+  "placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50",
+  "aria-invalid:border-destructive"
+);
+
 export function Field({ label, id, className, ...inputProps }) {
   return (
     <div className="space-y-1.5">
       <label htmlFor={id} className="text-sm font-medium">
         {label}
       </label>
-      <input
-        id={id}
-        name={id}
-        className={cn(
-          "h-10 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none transition-colors",
-          "placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50",
-          "aria-invalid:border-destructive",
-          className
-        )}
-        {...inputProps}
-      />
+      <input id={id} name={id} className={cn(inputClassName, className)} {...inputProps} />
     </div>
   );
 }
