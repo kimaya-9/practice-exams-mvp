@@ -23,7 +23,7 @@ Parents spend a lot of time putting practice exams together: searching for works
 
 ## Run it locally
 
-**You need:** Node.js 20 or newer, and Git.
+**You need:** Node.js 22 or newer (check with `node -v`), and Git.
 
 1. Clone the project and install:
    ```bash
@@ -65,6 +65,7 @@ Parents spend a lot of time putting practice exams together: searching for works
 | `npm run seed` | Create or reset the demo parent `demo@example.com` with two sample exams |
 | `npm run lint` | Check code style |
 | `npm run build` | Build the app for production |
+| `node --test tests/` | Run the regression tests (Jest replaces this in a later phase) |
 | `openspec validate --all --strict --no-interactive` | Check the specs |
 
 ## Deployment
@@ -78,7 +79,7 @@ The app runs on [Vercel](https://vercel.com) (project `preppilot`), connected to
 1. **Branch:** `git switch -c <change-name>`. Never work on `main`.
 2. **Push and open a pull request** against `main`.
 3. **Wait for two things on the PR:**
-   - ✅ **CI check** (`.github/workflows/ci.yml`, job `check`): `npm ci` → lint → build → OpenSpec validation. Red = fix it first; click the failing step to see why.
+   - ✅ **CI check** (`.github/workflows/ci.yml`, job `check`): `npm ci` → lint → regression tests → build → OpenSpec validation. Red = fix it first; click the failing step to see why.
    - 🔍 **Vercel preview:** a test copy of the app. Open `<preview-url>/api/health`; it should show `"environment": "preview"`.
 4. **Merge the PR.** Vercel builds and deploys `main` to production in about a minute.
 5. **Verify:** open https://preppilot-lac-nine.vercel.app/api/health. It should show `"status": "ok"`, `"environment": "production"` and the new short commit id (compare with `git log --oneline -1` on `main`).

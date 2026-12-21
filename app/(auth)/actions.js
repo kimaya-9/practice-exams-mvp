@@ -84,7 +84,12 @@ export async function signUp(_prevState, formData) {
 
 export async function signOut() {
   const supabase = await createClient();
-  await supabase.auth.signOut();
+  const { error } = await supabase.auth.signOut();
+  if (error) {
+    // Supabase could not be reached, so the login cookies are still there.
+    // Clear them on this device anyway, so "Sign out" always signs out here.
+    await supabase.auth.signOut({ scope: "local" });
+  }
   redirect("/login");
 }
 

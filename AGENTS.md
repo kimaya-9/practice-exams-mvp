@@ -15,7 +15,7 @@ Parents create AI-generated practice exams for their children, check and edit th
 - Test: `npm test` (Jest, set up in build plan Phase 7)
 - Browser/E2E tests: `npx playwright test` (Phase 7)
 - Validate specs: `openspec validate --all --strict --no-interactive`
-- CI (`.github/workflows/ci.yml`, every PR and push to `main`): `npm ci` → lint → build → validate specs. Stop `npm run dev` before `npm ci` on Windows.
+- CI (`.github/workflows/ci.yml`, every PR and push to `main`): `npm ci` → lint → regression tests (`node --test tests/`) → build → validate specs. Stop `npm run dev` before `npm ci` on Windows.
 - Health: `/api/health` (live: https://preppilot-lac-nine.vercel.app/api/health), checked every 3 hours by `.github/workflows/health-check.yml`
 - Deploy: merge to `main` → Vercel deploys automatically. Steps and rollback: README "Deployment".
 
