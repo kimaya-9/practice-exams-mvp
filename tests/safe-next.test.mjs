@@ -9,6 +9,7 @@ test("keeps our own pages", () => {
   assert.equal(safeNext("/"), "/");
   assert.equal(safeNext("/account"), "/account");
   assert.equal(safeNext("/exams/new?step=2#top"), "/exams/new?step=2#top");
+  assert.equal(safeNext("/exams/../account"), "/account");
 });
 
 test("sends anything else to the start page", () => {
@@ -26,6 +27,12 @@ test("sends anything else to the start page", () => {
     "/\r/evil.example",
     "/\u0000/evil.example",
     " //evil.example",
+    // Dot segments that collapse into "//evil.example" (Copilot re-review)
+    "/a/..//evil.example",
+    "/./..//evil.example",
+    "/a/%2e%2e//evil.example",
+    "/a/%2E%2E//evil.example",
+    "/a/.%2e//evil.example",
   ];
   for (const value of attacks) {
     assert.equal(safeNext(value), "/", `should refuse ${JSON.stringify(value)}`);
