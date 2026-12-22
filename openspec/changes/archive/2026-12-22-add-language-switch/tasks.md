@@ -25,4 +25,4 @@
 
 - [x] 4.1 Add the rule "every text in both languages" to `AGENTS.md` and a short README section; verify both name the text files
 - [x] 4.2 Run lint, tests, build and `openspec validate --all --strict --no-interactive`; verify all pass
-- [ ] 4.3 Owner: open the PR; verify both languages, sign-in and the switch on the Preview, then merge
+- [x] 4.3 Owner: open the PR; verify both languages, sign-in and the switch on the Preview, then merge
