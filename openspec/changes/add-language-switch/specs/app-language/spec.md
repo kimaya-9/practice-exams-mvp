@@ -48,6 +48,10 @@ The visitor SHALL be able to switch the language on every page, signed in or not
 - **WHEN** a visitor with a German browser has chosen "EN" and opens the app again the next day
 - **THEN** the app is in English
 
+#### Scenario: Choosing the language already shown
+- **WHEN** a visitor whose browser prefers English clicks "EN" and the browser's language later changes to German
+- **THEN** the app stays in English
+
 #### Scenario: Choice survives sign-in and sign-out
 - **WHEN** a parent has chosen "DE", signs in and later signs out
 - **THEN** every page on the way is in German

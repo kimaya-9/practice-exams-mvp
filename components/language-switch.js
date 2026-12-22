@@ -1,6 +1,7 @@
 "use client";
 
 import { useTransition } from "react";
+import { chooseLanguage } from "@/lib/language";
 import { saveLanguage } from "@/lib/language-action";
 import { cn } from "@/lib/utils";
 
@@ -14,12 +15,12 @@ export function LanguageSwitch({ current, label }) {
   const [pending, startTransition] = useTransition();
 
   function choose(language) {
-    if (language === current) return;
-    startTransition(async () => {
-      await saveLanguage(language);
-      // The address stays the same, so only a reload shows the other language.
-      window.location.reload();
-    });
+    startTransition(() =>
+      chooseLanguage(language, current, {
+        save: saveLanguage,
+        reload: () => window.location.reload(),
+      })
+    );
   }
 
   return (

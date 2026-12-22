@@ -1,7 +1,7 @@
 // Tests for choosing the app's language. Run with: node --test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { pickLanguage, withoutLanguage } from "../lib/language.js";
+import { chooseLanguage, pickLanguage, withoutLanguage } from "../lib/language.js";
 
 test("a stored choice wins over the browser's language", () => {
   assert.equal(pickLanguage("en", "de-DE,de;q=0.9"), "en");
@@ -41,4 +41,23 @@ test("removes only a leading language from an address", () => {
   assert.equal(withoutLanguage("/"), "/");
   assert.equal(withoutLanguage("/design"), "/design");
   assert.equal(withoutLanguage("/exams/de"), "/exams/de");
+});
+
+// Runs one click on the switch and lists what happened, in order.
+async function click(language, current) {
+  const steps = [];
+  await chooseLanguage(language, current, {
+    save: async (value) => steps.push(`save ${value}`),
+    reload: () => steps.push("reload"),
+  });
+  return steps;
+}
+
+test("choosing the other language saves it, then reloads the page", async () => {
+  assert.deepEqual(await click("de", "en"), ["save de", "reload"]);
+});
+
+// Otherwise a later change of the browser's language would override the choice.
+test("choosing the language already shown is remembered too, without a reload", async () => {
+  assert.deepEqual(await click("en", "en"), ["save en"]);
 });
