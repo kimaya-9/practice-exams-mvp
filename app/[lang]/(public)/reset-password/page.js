@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { AuthCard, FormMessage, TextLink } from "@/components/auth-form";
+import { openedResetLink } from "@/lib/reset-link";
 import { createClient } from "@/lib/supabase/server";
 import { getTexts } from "@/lib/texts";
 import { ResetPasswordForm } from "./reset-password-form";
@@ -24,14 +25,15 @@ export default async function ResetPasswordPage({ searchParams }) {
   );
 }
 
-// Only someone who came from a valid reset link has a session here.
+// The form is only for someone who came from a valid reset link. A signed-in
+// parent changes the password on the account page, with the current one.
 async function ResetPasswordContent({ searchParams }) {
   const { resetPassword, passwordField } = await getTexts();
   const { error } = await searchParams;
   const supabase = await createClient();
-  const { data } = await supabase.auth.getUser();
+  const { data } = await supabase.auth.getClaims();
 
-  if (error || !data.user) {
+  if (error || !openedResetLink(data?.claims)) {
     return (
       <div className="space-y-4">
         <FormMessage error={resetPassword.invalidLink} />

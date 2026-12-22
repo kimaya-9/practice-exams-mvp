@@ -122,7 +122,7 @@ Secrets are added on Vercel only, never in the repo. `DEMO_USER_PASSWORD` is not
 | Specs and agent docs (OpenSpec, AGENTS.md) | ✅ |
 | Branded app shell (logo, colours, header, placeholder pages) | ✅ |
 | Deployment (Vercel, health check, CI, scheduled monitoring) | ✅ |
-| Login and database (sign up, sign in, password reset, account page, Row Level Security, demo seed) | ✅ |
+| Login and database (sign up, sign in, password reset, greeting, name and password settings, Row Level Security, demo seed) | ✅ |
 | Exam generation, review, print | ⏳ |
 | Tests, evals, observability | ⏳ |
 

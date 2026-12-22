@@ -3,7 +3,7 @@
 import { useId, useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { inputClassName } from "@/components/auth-form";
+import { RequiredMark, inputClassName } from "@/components/auth-form";
 
 // A password input with an eye button, so parents can check what they typed.
 // Hidden by default; the eye only changes what is shown, not what is sent.
@@ -17,6 +17,7 @@ export function PasswordField({ label, name, texts, className, ...inputProps }) 
     <div className="space-y-1.5">
       <label htmlFor={id} className="text-sm font-medium">
         {label}
+        {inputProps.required && <RequiredMark />}
       </label>
       <div className="relative">
         <input

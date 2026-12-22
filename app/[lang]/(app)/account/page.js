@@ -3,7 +3,10 @@ import { redirect } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "@/app/[lang]/(public)/actions";
+import { isDemoAccount, readName } from "@/lib/profile";
 import { getTexts } from "@/lib/texts";
+import { NameForm } from "./name-form";
+import { PasswordForm } from "./password-form";
 
 export async function generateMetadata() {
   return { title: (await getTexts()).account.title };
@@ -16,7 +19,7 @@ export default async function AccountPage() {
     <section className="space-y-6">
       <h1 className="text-3xl font-semibold tracking-tight">{account.title}</h1>
       {/* Reads the login cookie, so it renders inside Suspense. */}
-      <Suspense fallback={<div className="h-28 max-w-md rounded-xl border bg-card" />}>
+      <Suspense fallback={<div className="h-28 rounded-xl border bg-card" />}>
         <AccountDetails />
       </Suspense>
     </section>
@@ -24,23 +27,49 @@ export default async function AccountPage() {
 }
 
 async function AccountDetails() {
-  const { account } = await getTexts();
+  const { account, passwordField } = await getTexts();
   const supabase = await createClient();
   const { data } = await supabase.auth.getUser();
   // proxy.js already sends signed-out visitors away; this is a second safety check.
   if (!data.user) redirect("/login?next=/account");
 
   return (
-    <div className="max-w-md space-y-4 rounded-xl border bg-card p-6 shadow-sm">
-      <div className="space-y-1">
-        <p className="text-sm text-muted-foreground">{account.signedInAs}</p>
-        <p className="font-medium break-all">{data.user.email}</p>
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border bg-card p-6 shadow-sm">
+        <div className="min-w-0 space-y-1">
+          <p className="text-sm text-muted-foreground">{account.signedInAs}</p>
+          <p className="font-medium break-all">{data.user.email}</p>
+        </div>
+        <form action={signOut}>
+          <Button type="submit" variant="outline" size="lg">
+            {account.signOut}
+          </Button>
+        </form>
       </div>
-      <form action={signOut}>
-        <Button type="submit" variant="outline" size="lg">
-          {account.signOut}
-        </Button>
-      </form>
+      {isDemoAccount(data.user) ? (
+        <p className="rounded-xl bg-primary/10 px-4 py-3 text-sm">{account.demoNote}</p>
+      ) : (
+        <div className="grid items-start gap-5 md:grid-cols-2">
+          <SettingsCard title={account.nameTitle} description={account.nameDescription}>
+            <NameForm texts={account} name={readName(data.user)} />
+          </SettingsCard>
+          <SettingsCard title={account.passwordTitle} description={account.passwordDescription}>
+            <PasswordForm texts={account} passwordTexts={passwordField} email={data.user.email} />
+          </SettingsCard>
+        </div>
+      )}
     </div>
+  );
+}
+
+function SettingsCard({ title, description, children }) {
+  return (
+    <section className="space-y-5 rounded-xl border bg-card p-6 shadow-sm">
+      <div className="space-y-1">
+        <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
+        <p className="text-sm text-muted-foreground">{description}</p>
+      </div>
+      {children}
+    </section>
   );
 }

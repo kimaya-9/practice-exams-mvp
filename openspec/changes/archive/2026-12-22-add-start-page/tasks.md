@@ -17,4 +17,4 @@
 ## 3. Finish
 
 - [x] 3.1 Update the README (what opens at `/`); run lint, tests, build and `openspec validate --all --strict --no-interactive`; verify all pass
-- [ ] 3.2 Owner: open the PR; check the start page and sign-in on the Preview, then merge
+- [x] 3.2 Owner: open the PR; check the start page and sign-in on the Preview, then merge
