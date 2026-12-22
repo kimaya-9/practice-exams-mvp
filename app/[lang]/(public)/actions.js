@@ -82,14 +82,17 @@ export async function signUp(_prevState, formData) {
 }
 
 export async function signOut() {
-  const supabase = await createClient();
+  await endLogin(await createClient());
+  redirect("/login");
+}
+
+async function endLogin(supabase) {
   const { error } = await supabase.auth.signOut();
   if (error) {
     // Supabase could not be reached, so the login cookies are still there.
     // Clear them on this device anyway, so "Sign out" always signs out here.
     await supabase.auth.signOut({ scope: "local" });
   }
-  redirect("/login");
 }
 
 // Builds "http://localhost:3000" or "https://preppilot-lac-nine.vercel.app"
@@ -152,7 +155,16 @@ export async function updatePassword(_prevState, formData) {
 
   // Signing in with the new password replaces the login from the link, so one
   // link changes the password only once. Then sign out all other devices.
-  await supabase.auth.signInWithPassword({ email: data.user.email, password });
+  const { error: loginError } = await supabase.auth.signInWithPassword({
+    email: data.user.email,
+    password,
+  });
+  if (loginError) {
+    // The password is changed, but the login from the link is still active.
+    // End it, so the link cannot be used again; the parent signs in themselves.
+    await endLogin(supabase);
+    redirect("/login");
+  }
   await supabase.auth.signOut({ scope: "others" });
   redirect("/");
 }

@@ -26,6 +26,8 @@ Login accounts live in Supabase Auth; the app's own tables only hold exams and q
 
 ## Risks / Trade-offs
 
+- The checks for the current password and the demo account are in our server code. Someone who already has an open login and technical skill could call Supabase directly and skip them. For the demo account the damage is small: it only holds sample exams, and `npm run seed` resets its password → before real parents use the app, turn on Supabase's own "require current password" setting and test it together with the reset link.
+- A login through any email link, also a sign-up confirmation, counts as a reset link for 15 minutes → accepted: whoever opens it controls the mailbox and could ask for a reset link anyway.
 - After a password change, another device can keep its short-lived login for up to an hour. "My exams" and the account page ask Supabase on every visit and stop it at once → acceptable for now.
 - Long names could break the greeting on phones → limit of 50 characters, and long words wrap.
 
