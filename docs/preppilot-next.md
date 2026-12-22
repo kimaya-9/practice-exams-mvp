@@ -22,6 +22,7 @@ These are planned in the build plan, but come after the core slice:
 - Pre-push hook, playbook D4 (CI on GitHub Actions already runs on every PR)
 - Playwright tests in CI, once they exist
 - Observability: Sentry and Langfuse, Phase 10
+- **Before real users:** turn Supabase **Confirm email** back on (it is off for local testing and grading) and set up a custom SMTP sender, since the free Supabase mailer is heavily rate-limited
 
 ## Already done (no longer "later")
 - **Deployment:** Vercel is connected and deploys every merge to `main`, with a health check (`/api/health`), CI on every PR and a check every 3 hours. It's required by the course exercise "Deployment Foundation". See README "Deployment".

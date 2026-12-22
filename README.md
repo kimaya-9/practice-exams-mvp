@@ -23,7 +23,7 @@ Parents spend a lot of time putting practice exams together: searching for works
 
 ## Run it locally
 
-**You need:** Node.js 20 or newer, and Git.
+**You need:** Node.js 22 or newer (check with `node -v`), and Git.
 
 1. Clone the project and install:
    ```bash
@@ -40,7 +40,20 @@ Parents spend a lot of time putting practice exams together: searching for works
    ```bash
    npm run dev
    ```
-4. Open http://localhost:3000
+4. Open http://localhost:3000. You land on **Sign in**.
+5. Sign in as the demo parent: `demo@example.com` with the password from `DEMO_USER_PASSWORD` in your `.env.local`. Or click **Create an account** and use your own email.
+
+### Your own Supabase project (only if you don't use the provided values)
+1. Create a project at [supabase.com](https://supabase.com), region **Frankfurt (eu-central-1)**.
+2. **SQL Editor** → **New query** → paste all of [`supabase/schema.sql`](supabase/schema.sql) → **Run**. It creates the `exams` and `questions` tables with Row Level Security. It is safe to run again.
+3. **Authentication** → **Sign In / Providers** → **Email**: turn **Confirm email** off (for local testing).
+4. **Authentication** → **URL Configuration**: Site URL `http://localhost:3000`; add `http://localhost:3000/**` to Redirect URLs (plus your Vercel URL with `/**` if you deploy).
+5. **Project Settings** → **API Keys**: copy the project URL, the publishable key (`sb_publishable_…`) and the secret key (`sb_secret_…`) into `.env.local`. Choose a `DEMO_USER_PASSWORD` (at least 8 characters).
+6. Create the demo parent with two sample exams:
+   ```bash
+   npm run seed
+   ```
+   Safe to run again: it replaces the demo exams, never duplicates them.
 
 ### Demo mode (no AI costs)
 `AI_MODE=demo` in `.env.local` (the default) uses sample questions instead of calling the AI. Everything else works the same. For real AI questions, set `AI_MODE=live` and add an `ANTHROPIC_API_KEY`.
@@ -49,8 +62,10 @@ Parents spend a lot of time putting practice exams together: searching for works
 | Command | What it does |
 |---|---|
 | `npm run dev` | Start the app locally |
+| `npm run seed` | Create or reset the demo parent `demo@example.com` with two sample exams |
 | `npm run lint` | Check code style |
 | `npm run build` | Build the app for production |
+| `node --test` | Run the regression tests (Jest replaces this in a later phase) |
 | `openspec validate --all --strict --no-interactive` | Check the specs |
 
 ## Deployment
@@ -64,7 +79,7 @@ The app runs on [Vercel](https://vercel.com) (project `preppilot`), connected to
 1. **Branch:** `git switch -c <change-name>`. Never work on `main`.
 2. **Push and open a pull request** against `main`.
 3. **Wait for two things on the PR:**
-   - ✅ **CI check** (`.github/workflows/ci.yml`, job `check`): `npm ci` → lint → build → OpenSpec validation. Red = fix it first; click the failing step to see why.
+   - ✅ **CI check** (`.github/workflows/ci.yml`, job `check`): `npm ci` → lint → regression tests → build → OpenSpec validation. Red = fix it first; click the failing step to see why.
    - 🔍 **Vercel preview:** a test copy of the app. Open `<preview-url>/api/health`; it should show `"environment": "preview"`.
 4. **Merge the PR.** Vercel builds and deploys `main` to production in about a minute.
 5. **Verify:** open https://preppilot-lac-nine.vercel.app/api/health. It should show `"status": "ok"`, `"environment": "production"` and the new short commit id (compare with `git log --oneline -1` on `main`).
@@ -85,7 +100,12 @@ GitHub → **Settings** → **Rules** → **Rulesets** → **New branch ruleset*
 ### Settings on Vercel
 | Name | Value | Note |
 |---|---|---|
-| `AI_MODE` | `demo` | No AI costs. Secrets (Supabase, Anthropic) are added here later, never in the repo. |
+| `AI_MODE` | `demo` | No AI costs. |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL | Production + Preview |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | `sb_publishable_…` | Production + Preview. Safe in the browser; Row Level Security protects the data. |
+| `SUPABASE_SECRET_KEY` | `sb_secret_…` | Production + Preview. Server only, never in browser code. |
+
+Secrets are added on Vercel only, never in the repo. `DEMO_USER_PASSWORD` is not needed on Vercel: the seed runs locally.
 
 ## Status
 | Part | Status |
@@ -94,7 +114,8 @@ GitHub → **Settings** → **Rules** → **Rulesets** → **New branch ruleset*
 | Specs and agent docs (OpenSpec, AGENTS.md) | ✅ |
 | Branded app shell (logo, colours, header, placeholder pages) | ✅ |
 | Deployment (Vercel, health check, CI, scheduled monitoring) | ✅ |
-| Login, database, exam generation, review, print | ⏳ |
+| Login and database (sign up, sign in, password reset, account page, Row Level Security, demo seed) | ✅ |
+| Exam generation, review, print | ⏳ |
 | Tests, evals, observability | ⏳ |
 
 ## Project docs
