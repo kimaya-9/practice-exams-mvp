@@ -80,12 +80,13 @@ The app runs on [Vercel](https://vercel.com) (project `preppilot`), connected to
 2. **Push and open a pull request** against `main`.
 3. **Wait for two things on the PR:**
    - ✅ **CI check** (`.github/workflows/ci.yml`, job `check`): `npm ci` → lint → regression tests → build → OpenSpec validation. Red = fix it first; click the failing step to see why.
-   - 🔍 **Vercel preview:** a test copy of the app. Open `<preview-url>/api/health`; it should show `"environment": "preview"`.
+   - 🔍 **Vercel preview:** a test copy of the app. Open `<preview-url>/api/health`; it should show `"environment": "preview"` and `"database": "ok"`.
 4. **Merge the PR.** Vercel builds and deploys `main` to production in about a minute.
-5. **Verify:** open https://preppilot-lac-nine.vercel.app/api/health. It should show `"status": "ok"`, `"environment": "production"` and the new short commit id (compare with `git log --oneline -1` on `main`).
+5. **Verify:** open https://preppilot-lac-nine.vercel.app/api/health. It should show `"status": "ok"`, `"database": "ok"`, `"environment": "production"` and the new short commit id (compare with `git log --oneline -1` on `main`).
 
 ### Monitoring
-- `.github/workflows/health-check.yml` calls `/api/health` **every 3 hours**. If the site is down or not "ok", the run fails and GitHub emails the repository owner.
+- `.github/workflows/health-check.yml` calls `/api/health` **every 3 hours**. If the site or its database is down, the run fails and GitHub emails the repository owner. The run shows the response it received.
+- `/api/health` also asks the database a question on every call. `"database": "error"` (HTTP 503) means the database is down, too slow (over 5 seconds), missing its tables, or open to strangers. Look in the Supabase dashboard first: is the project paused? The reason is in Vercel → **Logs** (search for "Health check").
 - Run it any time: GitHub → **Actions** → **Health check** → **Run workflow**.
 - GitHub pauses scheduled workflows after 60 days without activity in the repo. Any commit, or a manual run, turns it back on.
 
