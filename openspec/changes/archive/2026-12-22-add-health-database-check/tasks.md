@@ -14,5 +14,5 @@
 ## 3. Finish
 
 - [x] 3.1 Run lint, tests, build and `openspec validate --all --strict --no-interactive`; verify all pass and no secret key is used in `lib/health.js` or the route
-- [ ] 3.2 Owner: open the PR; verify the Preview's `/api/health` shows `"database": "ok"`, then merge
-- [ ] 3.3 After the merge, run the "Health check" workflow by hand on GitHub; verify it is green
+- [x] 3.2 Owner: open the PR; verify the Preview's `/api/health` shows `"database": "ok"`, then merge
+- [x] 3.3 After the merge, run the "Health check" workflow by hand on GitHub; verify it is green
