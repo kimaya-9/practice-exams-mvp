@@ -12,7 +12,7 @@ export function EmptyExams({ children }) {
           </g>
           <path d="M92 84c26 14 50 2 74-32" fill="none" stroke="var(--brand-orange)" strokeWidth="2.5" strokeLinecap="round" strokeDasharray="2 8" />
         </svg>
-        <Logo className="scene-note absolute top-1 right-1 size-16" />
+        <Logo className="absolute top-1 right-1 size-16" />
       </div>
       <p className="text-muted-foreground">{children}</p>
     </div>

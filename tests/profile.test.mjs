@@ -38,11 +38,19 @@ test("only the demo parent is the demo account", () => {
 });
 
 // Regression: being signed in was enough to set a new password on /reset-password.
-test("a signed-in parent without a reset link cannot reset the password", () => {
-  const user = { id: "parent-1" };
-  assert.equal(openedResetLink(user, undefined), false);
-  assert.equal(openedResetLink(user, ""), false);
-  assert.equal(openedResetLink(user, "parent-2"), false);
-  assert.equal(openedResetLink(null, undefined), false);
-  assert.equal(openedResetLink(user, "parent-1"), true);
+test("only a fresh login through an email link may reset the password", () => {
+  const now = Date.UTC(2026, 0, 1, 12);
+  const login = (method, minutesAgo) => ({ sub: "parent-1", amr: [{ method, timestamp: now / 1000 - minutesAgo * 60 }] });
+  assert.equal(openedResetLink(login("otp", 1), now), true);
+  assert.equal(openedResetLink(login("recovery", 14), now), true);
+  assert.equal(openedResetLink(login("otp", 16), now), false, "link opened too long ago");
+  assert.equal(openedResetLink(login("password", 0), now), false, "normal sign-in");
+  assert.equal(openedResetLink(login("otp", -30), now), false, "time in the future");
+});
+
+// Regression: a cookie with the parent's own ID used to be enough.
+test("values that do not come from Supabase's login token never allow a reset", () => {
+  for (const claims of [null, undefined, "parent-1", { sub: "parent-1" }, { amr: "otp" }, { amr: ["otp"] }, { amr: [] }]) {
+    assert.equal(openedResetLink(claims), false, JSON.stringify(claims));
+  }
 });

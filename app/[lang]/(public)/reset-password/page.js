@@ -1,7 +1,6 @@
 import { Suspense } from "react";
-import { cookies } from "next/headers";
 import { AuthCard, FormMessage, TextLink } from "@/components/auth-form";
-import { RESET_COOKIE, openedResetLink } from "@/lib/reset-link";
+import { openedResetLink } from "@/lib/reset-link";
 import { createClient } from "@/lib/supabase/server";
 import { getTexts } from "@/lib/texts";
 import { ResetPasswordForm } from "./reset-password-form";
@@ -32,11 +31,9 @@ async function ResetPasswordContent({ searchParams }) {
   const { resetPassword, passwordField } = await getTexts();
   const { error } = await searchParams;
   const supabase = await createClient();
-  const { data } = await supabase.auth.getUser();
+  const { data } = await supabase.auth.getClaims();
 
-  const resetCookie = (await cookies()).get(RESET_COOKIE)?.value;
-
-  if (error || !openedResetLink(data.user, resetCookie)) {
+  if (error || !openedResetLink(data?.claims)) {
     return (
       <div className="space-y-4">
         <FormMessage error={resetPassword.invalidLink} />

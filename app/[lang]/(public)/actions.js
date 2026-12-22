@@ -1,12 +1,12 @@
 "use server";
 
-import { cookies, headers } from "next/headers";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { readPassword, readText } from "@/lib/form-data";
 import { MIN_PASSWORD_LENGTH } from "@/lib/password";
-import { cleanName, isNameTooLong, toUserData } from "@/lib/profile";
-import { RESET_COOKIE, openedResetLink } from "@/lib/reset-link";
+import { cleanName, isDemoAccount, isNameTooLong, toUserData } from "@/lib/profile";
+import { openedResetLink } from "@/lib/reset-link";
 import { safeNext } from "@/lib/safe-next";
 import { getRequestTexts } from "@/lib/texts/request";
 
@@ -130,10 +130,13 @@ export async function updatePassword(_prevState, formData) {
 
   const supabase = await createClient();
   const { data } = await supabase.auth.getUser();
-  const cookieStore = await cookies();
+  const { data: login } = await supabase.auth.getClaims();
   // Being signed in is not enough here: see lib/reset-link.js.
-  if (!openedResetLink(data.user, cookieStore.get(RESET_COOKIE)?.value)) {
+  if (!data.user || !openedResetLink(login?.claims)) {
     return { error: messages.resetLinkExpired, expired: true };
+  }
+  if (isDemoAccount(data.user)) {
+    return { error: messages.demoAccount };
   }
 
   const { error } = await supabase.auth.updateUser({ password });
@@ -147,6 +150,9 @@ export async function updatePassword(_prevState, formData) {
     return { error: messages.passwordChangeFailed };
   }
 
-  cookieStore.delete(RESET_COOKIE);
+  // Signing in with the new password replaces the login from the link, so one
+  // link changes the password only once. Then sign out all other devices.
+  await supabase.auth.signInWithPassword({ email: data.user.email, password });
+  await supabase.auth.signOut({ scope: "others" });
   redirect("/");
 }

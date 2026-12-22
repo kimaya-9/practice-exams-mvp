@@ -20,9 +20,9 @@ Login accounts live in Supabase Auth; the app's own tables only hold exams and q
 
 **4. The server checks the current password.** It tries a sign-in with the current password on a separate connection that sets no cookies, then changes the password and signs out all other devices. The alternative, a setting in the Supabase dashboard, could be switched off by accident without anyone noticing.
 
-**5. `/reset-password` only after a reset link.** `/auth/confirm` sets a short-lived cookie that the browser's scripts cannot read (15 minutes). The reset form needs it and removes it after use.
+**5. `/reset-password` only after a reset link.** Supabase notes in its signed login token how and when someone signed in. The page and the server action only accept a login through an email link that is at most 15 minutes old. A cookie of our own was tried first and rejected: a visitor could write it themselves. After the change the parent is signed in with the new password, so one link works once, and other devices are signed out.
 
-**6. Demo account protected on the server.** The actions refuse changes for `demo@example.com`; the page shows an explanation instead of the forms. `npm run seed` still resets its password.
+**6. Demo account protected on the server.** All actions, also the password reset, refuse changes for `demo@example.com`; the page shows an explanation instead of the forms. `npm run seed` still resets its password.
 
 ## Risks / Trade-offs
 
