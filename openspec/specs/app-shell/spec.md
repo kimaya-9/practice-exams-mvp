@@ -40,24 +40,20 @@ The nav link of the page currently open SHALL be visually highlighted, and only 
 - **WHEN** the visitor is on `/exams/new`
 - **THEN** "New exam" is highlighted and "My exams" is not
 
-### Requirement: Placeholder pages
-The routes `/`, `/exams/new`, `/account` and `/login` SHALL each show a heading and one line of placeholder text. They SHALL NOT show forms, data or login behaviour yet.
-
-#### Scenario: Empty exam list
-- **WHEN** a visitor opens `/`
-- **THEN** the page shows the heading "My exams" and the text "Your practice exams will appear here."
-
-#### Scenario: Sign-in placeholder
-- **WHEN** a visitor opens `/login`
-- **THEN** the page shows the heading "Sign in" and no working form
-
-#### Scenario: Page survives a refresh
-- **WHEN** a visitor reloads any of the four pages in the browser
-- **THEN** the same page is shown again with the header and footer
-
 ### Requirement: AI warning footer
 Every page SHALL show the footer text "PrepPilot – AI can make mistakes. Always check the questions."
 
 #### Scenario: Footer on every page
 - **WHEN** a visitor opens any of the four pages
 - **THEN** the footer text is shown at the bottom of the page
+
+### Requirement: Placeholder exam pages
+The routes `/` and `/exams/new` SHALL each show a heading and one line of placeholder text to a signed-in parent. They SHALL NOT show forms or exam data yet.
+
+#### Scenario: Empty exam list
+- **WHEN** a signed-in parent opens `/`
+- **THEN** the page shows the heading "My exams" and the text "Your practice exams will appear here."
+
+#### Scenario: Page survives a refresh
+- **WHEN** a signed-in parent reloads `/` or `/exams/new` in the browser
+- **THEN** the same page is shown again with the header and footer
