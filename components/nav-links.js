@@ -2,12 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { withoutLanguage } from "@/lib/language";
 import { cn } from "@/lib/utils";
-
-export const NAV_ITEMS = [
-  { href: "/", label: "My exams" },
-  { href: "/exams/new", label: "New exam" },
-];
 
 function NavLink({ href, label, active }) {
   return (
@@ -27,17 +23,18 @@ function NavLink({ href, label, active }) {
 }
 
 // Highlights the link of the page that is open right now.
-export function NavLinks() {
-  const pathname = usePathname();
-  return NAV_ITEMS.map((item) => (
+export function NavLinks({ items }) {
+  // On the first load this can be the internal address, e.g. "/de/exams/new".
+  const pathname = withoutLanguage(usePathname());
+  return items.map((item) => (
     <NavLink key={item.href} {...item} active={pathname === item.href} />
   ));
 }
 
 // Shown while the current page is not known yet (Cache Components prerender):
 // the same links, none highlighted.
-export function NavLinksFallback() {
-  return NAV_ITEMS.map((item) => (
+export function NavLinksFallback({ items }) {
+  return items.map((item) => (
     <NavLink key={item.href} {...item} active={false} />
   ));
 }

@@ -7,8 +7,10 @@ import { inputClassName } from "@/components/auth-form";
 
 // A password input with an eye button, so parents can check what they typed.
 // Hidden by default; the eye only changes what is shown, not what is sent.
-export function PasswordField({ label, id, className, ...inputProps }) {
+// texts: { show, hide }, the names of the eye button.
+export function PasswordField({ label, id, texts, className, ...inputProps }) {
   const [visible, setVisible] = useState(false);
+  const eyeLabel = visible ? texts.hide : texts.show;
 
   return (
     <div className="space-y-1.5">
@@ -26,10 +28,10 @@ export function PasswordField({ label, id, className, ...inputProps }) {
         <button
           type="button"
           onClick={() => setVisible((v) => !v)}
-          aria-label={visible ? "Hide password" : "Show password"}
+          aria-label={eyeLabel}
           aria-pressed={visible}
           aria-controls={id}
-          title={visible ? "Hide password" : "Show password"}
+          title={eyeLabel}
           className="absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-r-lg text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           {visible ? <EyeOff className="size-4" aria-hidden="true" /> : <Eye className="size-4" aria-hidden="true" />}

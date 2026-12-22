@@ -3,13 +3,13 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { MIN_PASSWORD_LENGTH } from "@/lib/password";
 import { safeNext } from "@/lib/safe-next";
+import { getRequestTexts } from "@/lib/texts/request";
 
 // Server actions behind the sign-in, sign-up, sign-out and password forms.
 // They run on the server only. Each returns { error } to show in the form,
 // or redirects when it worked.
-
-const MIN_PASSWORD_LENGTH = 8;
 
 function readText(formData, name) {
   const value = formData.get(name);
@@ -23,36 +23,35 @@ function readPassword(formData, name) {
 }
 
 export async function signIn(_prevState, formData) {
+  const { messages } = await getRequestTexts();
   const email = readText(formData, "email");
   const password = readPassword(formData, "password");
   const next = safeNext(readText(formData, "next"));
 
   if (!email || !password) {
-    return { error: "Please enter your email and password.", email };
+    return { error: messages.enterEmailAndPassword, email };
   }
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) {
     // One message for every failure, so nobody can find out which emails have an account.
-    return { error: "Email or password is wrong.", email };
+    return { error: messages.wrongLogin, email };
   }
 
   redirect(next);
 }
 
 export async function signUp(_prevState, formData) {
+  const { messages } = await getRequestTexts();
   const email = readText(formData, "email");
   const password = readPassword(formData, "password");
 
   if (!email) {
-    return { error: "Please enter your email.", email };
+    return { error: messages.enterEmail, email };
   }
   if (password.length < MIN_PASSWORD_LENGTH) {
-    return {
-      error: `Your password needs at least ${MIN_PASSWORD_LENGTH} characters.`,
-      email,
-    };
+    return { error: messages.passwordTooShort, email };
   }
 
   const supabase = await createClient();
@@ -60,23 +59,20 @@ export async function signUp(_prevState, formData) {
 
   if (error) {
     if (error.code === "user_already_exists" || error.code === "email_exists") {
-      return { error: "An account with this email already exists. Please sign in.", email };
+      return { error: messages.accountExists, email };
     }
     if (error.code === "weak_password") {
-      return { error: "This password is too weak. Please choose a longer one.", email };
+      return { error: messages.weakPassword, email };
     }
     if (error.code === "email_address_invalid" || error.code === "validation_failed") {
-      return { error: "Please enter a valid email address.", email };
+      return { error: messages.invalidEmail, email };
     }
-    return { error: "Sign-up did not work. Please try again.", email };
+    return { error: messages.signUpFailed, email };
   }
 
   // With "Confirm email" turned on in Supabase there is no session yet.
   if (!data.session) {
-    return {
-      message: "Almost done: please click the link in the email we sent you.",
-      email,
-    };
+    return { message: messages.confirmEmail, email };
   }
 
   redirect("/");
@@ -105,9 +101,10 @@ async function siteOrigin() {
 }
 
 export async function requestPasswordReset(_prevState, formData) {
+  const { messages } = await getRequestTexts();
   const email = readText(formData, "email");
   if (!email) {
-    return { error: "Please enter your email." };
+    return { error: messages.enterEmail };
   }
 
   const supabase = await createClient();
@@ -117,33 +114,32 @@ export async function requestPasswordReset(_prevState, formData) {
   // emails", would tell a stranger that this email has an account.
   await supabase.auth.resetPasswordForEmail(email, { redirectTo });
 
-  return {
-    message: "If an account exists for this email, we sent a reset link.",
-  };
+  return { message: messages.resetLinkSent };
 }
 
 export async function updatePassword(_prevState, formData) {
+  const { messages } = await getRequestTexts();
   const password = readPassword(formData, "password");
 
   if (password.length < MIN_PASSWORD_LENGTH) {
-    return { error: `Your new password needs at least ${MIN_PASSWORD_LENGTH} characters.` };
+    return { error: messages.newPasswordTooShort };
   }
 
   const supabase = await createClient();
   const { data } = await supabase.auth.getUser();
   if (!data.user) {
-    return { error: "This reset link has expired.", expired: true };
+    return { error: messages.resetLinkExpired, expired: true };
   }
 
   const { error } = await supabase.auth.updateUser({ password });
   if (error) {
     if (error.code === "same_password") {
-      return { error: "Please choose a password that is different from your old one." };
+      return { error: messages.samePassword };
     }
     if (error.code === "weak_password") {
-      return { error: "This password is too weak. Please choose a longer one." };
+      return { error: messages.weakPassword };
     }
-    return { error: "Changing the password did not work. Please try again." };
+    return { error: messages.passwordChangeFailed };
   }
 
   redirect("/");

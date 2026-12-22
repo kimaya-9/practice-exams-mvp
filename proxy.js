@@ -1,11 +1,14 @@
 import { NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { getSupabaseEnv } from "@/lib/supabase/env";
+import { LANGUAGE_COOKIE, pickLanguage } from "@/lib/language";
 
 // The "doorman": runs before every page (Next.js 16 renamed middleware.js to proxy.js).
 // 1. Keeps the Supabase login cookie fresh.
 // 2. Sends signed-out visitors to /login (remembering where they wanted to go).
 // 3. Sends signed-in parents away from /login and /signup.
+// 4. Shows the page in the parent's language: /login stays the address, but
+//    app/[lang]/ answers with /en/login or /de/login.
 // The real data protection is Row Level Security in the database; this is the front door.
 
 // Pages anyone may open without signing in.
@@ -48,37 +51,44 @@ export async function proxy(request) {
   const { pathname, search } = request.nextUrl;
 
   // API routes answer for themselves (e.g. 401), and /api/health stays public.
-  // /auth/* handles the links in Supabase emails.
-  const isPublic =
-    pathname.startsWith("/api/") ||
-    pathname.startsWith("/auth/") ||
-    startsWithAny(pathname, PUBLIC_PAGES);
+  // /auth/* handles the links in Supabase emails. Neither has a language.
+  if (pathname.startsWith("/api/") || pathname.startsWith("/auth/")) {
+    return response;
+  }
 
-  if (!signedIn && !isPublic) {
+  if (!signedIn && !startsWithAny(pathname, PUBLIC_PAGES)) {
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = "/login";
     loginUrl.search = "";
     loginUrl.searchParams.set("next", `${pathname}${search}`);
-    return redirectKeepingCookies(loginUrl, response);
+    return keepCookies(NextResponse.redirect(loginUrl), response);
   }
 
   if (signedIn && startsWithAny(pathname, SIGNED_OUT_ONLY)) {
     const homeUrl = request.nextUrl.clone();
     homeUrl.pathname = "/";
     homeUrl.search = "";
-    return redirectKeepingCookies(homeUrl, response);
+    return keepCookies(NextResponse.redirect(homeUrl), response);
   }
 
-  return response;
+  const language = pickLanguage(
+    request.cookies.get(LANGUAGE_COOKIE)?.value,
+    request.headers.get("accept-language")
+  );
+  const pageUrl = request.nextUrl.clone();
+  pageUrl.pathname = `/${language}${pathname === "/" ? "" : pathname}`;
+  return keepCookies(NextResponse.rewrite(pageUrl, { request }), response);
 }
 
-// A redirect must carry over any refreshed login cookies, or the parent gets logged out.
-function redirectKeepingCookies(target, from) {
-  const redirect = NextResponse.redirect(target);
-  from.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
-  const cacheControl = from.headers.get("cache-control");
-  if (cacheControl) redirect.headers.set("cache-control", cacheControl);
-  return redirect;
+// A new response must carry over any refreshed login cookies, or the parent gets
+// logged out, and the headers that stop CDNs from caching those cookies.
+function keepCookies(to, from) {
+  from.cookies.getAll().forEach((cookie) => to.cookies.set(cookie));
+  for (const name of ["cache-control", "expires", "pragma"]) {
+    const value = from.headers.get(name);
+    if (value) to.headers.set(name, value);
+  }
+  return to;
 }
 
 export const config = {

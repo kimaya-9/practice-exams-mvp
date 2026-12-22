@@ -7,7 +7,7 @@ import { Field, FormMessage, TextLink } from "@/components/auth-form";
 import { PasswordField } from "@/components/password-field";
 import { signIn } from "../actions";
 
-export function LoginForm() {
+export function LoginForm({ texts, passwordTexts }) {
   // "next" is the page the parent wanted before being sent to /login.
   const next = useSearchParams().get("next") ?? "/";
   const [state, formAction, pending] = useActionState(signIn, {});
@@ -17,7 +17,7 @@ export function LoginForm() {
       <input type="hidden" name="next" value={next} />
       <Field
         id="email"
-        label="Email"
+        label={texts.email}
         type="email"
         autoComplete="email"
         required
@@ -25,17 +25,18 @@ export function LoginForm() {
       />
       <PasswordField
         id="password"
-        label="Password"
+        label={texts.password}
+        texts={passwordTexts}
         autoComplete="current-password"
         required
       />
       {/* The error never says whether the email exists (so nobody can find out
           who has an account); the link just helps parents who are new. */}
       <FormMessage error={state.error}>
-        No account yet? <TextLink href="/signup">Create one</TextLink>
+        {texts.noAccount} <TextLink href="/signup">{texts.createOne}</TextLink>
       </FormMessage>
       <Button type="submit" size="lg" className="w-full" disabled={pending}>
-        {pending ? "Signing in…" : "Sign in"}
+        {pending ? texts.pending : texts.submit}
       </Button>
     </form>
   );

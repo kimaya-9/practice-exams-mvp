@@ -4,16 +4,17 @@ import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, FormMessage } from "@/components/auth-form";
 import { PasswordField } from "@/components/password-field";
+import { MIN_PASSWORD_LENGTH } from "@/lib/password";
 import { signUp } from "../actions";
 
-export function SignupForm() {
+export function SignupForm({ texts, passwordTexts }) {
   const [state, formAction, pending] = useActionState(signUp, {});
 
   return (
     <form action={formAction} className="space-y-4">
       <Field
         id="email"
-        label="Email"
+        label={texts.email}
         type="email"
         autoComplete="email"
         required
@@ -21,14 +22,15 @@ export function SignupForm() {
       />
       <PasswordField
         id="password"
-        label="Password (at least 8 characters)"
+        label={texts.password}
+        texts={passwordTexts}
         autoComplete="new-password"
-        minLength={8}
+        minLength={MIN_PASSWORD_LENGTH}
         required
       />
       <FormMessage error={state.error} message={state.message} />
       <Button type="submit" size="lg" className="w-full" disabled={pending}>
-        {pending ? "Creating account…" : "Create account"}
+        {pending ? texts.pending : texts.submit}
       </Button>
     </form>
   );

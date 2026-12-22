@@ -1,15 +1,20 @@
 import { Suspense } from "react";
 import { AuthCard, FormMessage, TextLink } from "@/components/auth-form";
 import { createClient } from "@/lib/supabase/server";
+import { getTexts } from "@/lib/texts";
 import { ResetPasswordForm } from "./reset-password-form";
 
-export const metadata = { title: "Set new password · PrepPilot" };
+export async function generateMetadata() {
+  return { title: (await getTexts()).resetPassword.title };
+}
 
-export default function ResetPasswordPage({ searchParams }) {
+export default async function ResetPasswordPage({ searchParams }) {
+  const { resetPassword } = await getTexts();
+
   return (
     <AuthCard
-      title="Set new password"
-      description="Choose a new password for your PrepPilot account."
+      title={resetPassword.title}
+      description={resetPassword.description}
     >
       {/* Reads the login cookie and the URL, so it renders inside Suspense. */}
       <Suspense fallback={<div className="h-40" />}>
@@ -21,6 +26,7 @@ export default function ResetPasswordPage({ searchParams }) {
 
 // Only someone who came from a valid reset link has a session here.
 async function ResetPasswordContent({ searchParams }) {
+  const { resetPassword, passwordField } = await getTexts();
   const { error } = await searchParams;
   const supabase = await createClient();
   const { data } = await supabase.auth.getUser();
@@ -28,14 +34,14 @@ async function ResetPasswordContent({ searchParams }) {
   if (error || !data.user) {
     return (
       <div className="space-y-4">
-        <FormMessage error="This reset link is invalid or has expired." />
+        <FormMessage error={resetPassword.invalidLink} />
         <p className="text-sm text-muted-foreground">
-          Reset links work once, for one hour, in the browser where you asked for them.{" "}
-          <TextLink href="/forgot-password">Request a new reset link</TextLink>
+          {resetPassword.linkHelp}{" "}
+          <TextLink href="/forgot-password">{resetPassword.requestNewLink}</TextLink>
         </p>
       </div>
     );
   }
 
-  return <ResetPasswordForm />;
+  return <ResetPasswordForm texts={resetPassword} passwordTexts={passwordField} />;
 }
