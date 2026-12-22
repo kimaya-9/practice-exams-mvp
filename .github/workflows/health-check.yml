@@ -1,5 +1,5 @@
 # Health check: visits the live site's /api/health every 3 hours.
-# A failed run means the site is down or unhealthy, and GitHub emails the owner.
+# A failed run means the site or its database is down, and GitHub emails the owner.
 # Run it by hand: GitHub → Actions → Health check → Run workflow.
 name: Health check
 
@@ -21,8 +21,9 @@ jobs:
       - name: Check /api/health
         run: |
           echo "Checking $HEALTH_URL"
-          if ! body=$(curl --silent --show-error --fail --retry 2 --max-time 30 "$HEALTH_URL"); then
+          if ! body=$(curl --silent --show-error --fail-with-body --retry 2 --max-time 30 "$HEALTH_URL"); then
             echo "::error::No healthy answer from $HEALTH_URL (error, timeout or not HTTP 200)"
+            echo "Response: $body"
             exit 1
           fi
           echo "Response: $body"
