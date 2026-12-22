@@ -37,7 +37,7 @@
 
 - [x] 6.1 Update `README.md`: Supabase setup steps, `npm run seed`, env var table on Vercel, status row; verify the steps work from a fresh `.env.local`
 - [x] 6.2 Run `npm run lint`, `npm run build` and `openspec validate --all --strict --no-interactive`; verify all pass and the build output contains no `SUPABASE_SECRET`
-- [ ] 6.3 Owner: add `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` on Vercel (Production + Preview); verify the PR's preview URL redirects `/` to `/login` and the demo parent can sign in there
+- [x] 6.3 Owner: add `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` on Vercel (Production + Preview); verify the PR's preview URL redirects `/` to `/login` and the demo parent can sign in there
 
 ## Workflow follow-up
 
