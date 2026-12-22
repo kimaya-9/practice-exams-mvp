@@ -9,6 +9,8 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --color-brand-orange: var(--brand-orange);
+  --color-ink: var(--ink);
+  --color-start-soft: var(--start-soft);
   --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
@@ -60,6 +62,17 @@
   --primary: oklch(0.588 0.158 241.966);
   --primary-foreground: oklch(1 0 0);
   --brand-orange: oklch(0.705 0.213 47.604);
+  /* Start page: navy headings (a dark sky blue) and light grey surfaces on white */
+  --ink: oklch(0.34 0.075 248);
+  --start-soft: oklch(0.96 0.006 248);
+  /* The drawing */
+  --scene-ground: oklch(0.955 0.008 248);
+  --scene-blue: oklch(0.66 0.14 240);
+  --scene-orange: oklch(0.755 0.165 55);
+  --scene-amber: oklch(0.86 0.12 82);
+  --scene-skin: oklch(0.835 0.07 58);
+  --scene-hair: oklch(0.38 0.052 45);
+  --scene-wood: oklch(0.72 0.085 60);
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
   --muted: oklch(0.97 0 0);
@@ -130,4 +143,113 @@
   html {
     @apply font-sans;
   }
+}
+
+/* ── Movement ─────────────────────────────────────────────── */
+/* Only for visitors who did not ask their device for less motion. Without
+   these rules everything is simply visible and still. */
+@media (prefers-reduced-motion: no-preference) {
+  .page-enter {
+    animation: page-enter 0.35s ease-out;
+  }
+  .lift {
+    transition: transform 0.2s ease-out, box-shadow 0.2s ease-out;
+  }
+  .lift:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 28px oklch(0.345 0.074 258 / 0.12);
+  }
+
+  .underline-draw {
+    stroke-dasharray: 1;
+    animation: draw 0.9s 0.4s ease-out backwards;
+  }
+
+  /* The drawing. A pathLength of 1 lets "draw" work for lines of any length. */
+  .scene-star {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: twinkle 3s ease-in-out infinite;
+  }
+  .scene-check {
+    stroke-dasharray: 1;
+    animation: draw 0.6s 1.2s ease-out backwards;
+  }
+  .scene-eyes {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: blink 5s infinite;
+  }
+  .scene-eyes-late {
+    animation-delay: 1.7s;
+  }
+  .scene-writing {
+    stroke-dasharray: 1;
+    animation: write-line 6s ease-in-out infinite;
+  }
+  .scene-pencil {
+    animation: write-pencil 6s ease-in-out infinite;
+  }
+  .scene-note {
+    animation: float 5s ease-in-out infinite;
+  }
+  .scene-note-late {
+    animation-delay: -2.5s;
+  }
+  .scene-plane {
+    animation: fly-in 2.2s 0.3s cubic-bezier(0.25, 0.7, 0.3, 1) backwards;
+  }
+  .drawing-stage[data-paused="true"] * {
+    animation-play-state: paused;
+  }
+
+  /* Sections slide in while scrolling, in browsers that support it. */
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+  }
+}
+
+@keyframes page-enter {
+  from { opacity: 0; transform: translateY(6px); }
+}
+@keyframes draw {
+  from { stroke-dashoffset: 1; }
+}
+@keyframes twinkle {
+  50% { transform: scale(1.25) rotate(12deg); }
+}
+@keyframes blink {
+  0%, 94%, 100% { transform: scaleY(1); }
+  97% { transform: scaleY(0.1); }
+}
+/* The line appears exactly where the pencil tip is. */
+@keyframes write-line {
+  0%, 5% { stroke-dashoffset: 1; opacity: 1; }
+  55%, 88% { stroke-dashoffset: 0; opacity: 1; }
+  96%, 100% { stroke-dashoffset: 0; opacity: 0; }
+}
+@keyframes write-pencil {
+  0%, 5% { transform: translate(-41px, -2px); }
+  15% { transform: translate(-36px, -4px); }
+  25% { transform: translate(-32px, -1px); }
+  35% { transform: translate(-27px, -4px); }
+  45% { transform: translate(-22px, -1px); }
+  55% { transform: translate(-17px, -2px); }
+  66%, 88% { transform: translate(0, -6px); }
+  100% { transform: translate(-41px, -2px); }
+}
+@keyframes float {
+  50% { transform: translateY(-7px) rotate(1deg); }
+}
+@keyframes fly-in {
+  from { transform: translate(-22rem, 16rem) rotate(-14deg) scale(0.5); opacity: 0; }
+  40% { opacity: 1; }
+  70% { transform: translate(-3rem, -0.5rem) rotate(8deg) scale(1.05); }
+}
+@keyframes reveal {
+  from { opacity: 0; transform: translateY(28px); }
 }

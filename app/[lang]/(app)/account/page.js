@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/server";
-import { signOut } from "@/app/[lang]/(auth)/actions";
+import { signOut } from "@/app/[lang]/(public)/actions";
 import { getTexts } from "@/lib/texts";
 
 export async function generateMetadata() {

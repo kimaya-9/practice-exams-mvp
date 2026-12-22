@@ -6,6 +6,7 @@ import { LANGUAGE_COOKIE, pickLanguage } from "@/lib/language";
 // The "doorman": runs before every page (Next.js 16 renamed middleware.js to proxy.js).
 // 1. Keeps the Supabase login cookie fresh.
 // 2. Sends signed-out visitors to /login (remembering where they wanted to go).
+//    Only "/" is different: they see the start page there.
 // 3. Sends signed-in parents away from /login and /signup.
 // 4. Shows the page in the parent's language: /login stays the address, but
 //    app/[lang]/ answers with /en/login or /de/login.
@@ -15,6 +16,8 @@ import { LANGUAGE_COOKIE, pickLanguage } from "@/lib/language";
 const PUBLIC_PAGES = ["/login", "/signup", "/forgot-password", "/reset-password"];
 // Pages a signed-in parent does not need.
 const SIGNED_OUT_ONLY = ["/login", "/signup"];
+// The page signed-out visitors see at "/". Its own address is never shown.
+const START_PAGE = "/welcome";
 
 function startsWithAny(pathname, paths) {
   return paths.some((p) => pathname === p || pathname.startsWith(`${p}/`));
@@ -56,7 +59,9 @@ export async function proxy(request) {
     return response;
   }
 
-  if (!signedIn && !startsWithAny(pathname, PUBLIC_PAGES)) {
+  const showStartPage = !signedIn && pathname === "/";
+
+  if (!signedIn && !showStartPage && !startsWithAny(pathname, [...PUBLIC_PAGES, START_PAGE])) {
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = "/login";
     loginUrl.search = "";
@@ -64,7 +69,7 @@ export async function proxy(request) {
     return keepCookies(NextResponse.redirect(loginUrl), response);
   }
 
-  if (signedIn && startsWithAny(pathname, SIGNED_OUT_ONLY)) {
+  if (startsWithAny(pathname, [START_PAGE]) || (signedIn && startsWithAny(pathname, SIGNED_OUT_ONLY))) {
     const homeUrl = request.nextUrl.clone();
     homeUrl.pathname = "/";
     homeUrl.search = "";
@@ -75,8 +80,9 @@ export async function proxy(request) {
     request.cookies.get(LANGUAGE_COOKIE)?.value,
     request.headers.get("accept-language")
   );
+  const page = showStartPage ? START_PAGE : pathname;
   const pageUrl = request.nextUrl.clone();
-  pageUrl.pathname = `/${language}${pathname === "/" ? "" : pathname}`;
+  pageUrl.pathname = `/${language}${page === "/" ? "" : page}`;
   return keepCookies(NextResponse.rewrite(pageUrl, { request }), response);
 }
 

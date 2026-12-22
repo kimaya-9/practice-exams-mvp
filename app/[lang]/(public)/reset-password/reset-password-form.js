@@ -2,33 +2,30 @@
 
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
-import { Field, FormMessage } from "@/components/auth-form";
+import { FormMessage, TextLink } from "@/components/auth-form";
 import { PasswordField } from "@/components/password-field";
 import { MIN_PASSWORD_LENGTH } from "@/lib/password";
-import { signUp } from "../actions";
+import { updatePassword } from "../actions";
 
-export function SignupForm({ texts, passwordTexts }) {
-  const [state, formAction, pending] = useActionState(signUp, {});
+export function ResetPasswordForm({ texts, passwordTexts }) {
+  const [state, formAction, pending] = useActionState(updatePassword, {});
 
   return (
     <form action={formAction} className="space-y-4">
-      <Field
-        id="email"
-        label={texts.email}
-        type="email"
-        autoComplete="email"
-        required
-        defaultValue={state.email}
-      />
       <PasswordField
-        id="password"
+        name="password"
         label={texts.password}
         texts={passwordTexts}
         autoComplete="new-password"
         minLength={MIN_PASSWORD_LENGTH}
         required
       />
-      <FormMessage error={state.error} message={state.message} />
+      <FormMessage error={state.error} />
+      {state.expired && (
+        <p className="text-sm">
+          <TextLink href="/forgot-password">{texts.requestNewLink}</TextLink>
+        </p>
+      )}
       <Button type="submit" size="lg" className="w-full" disabled={pending}>
         {pending ? texts.pending : texts.submit}
       </Button>

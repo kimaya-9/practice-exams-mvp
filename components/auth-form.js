@@ -1,3 +1,4 @@
+import { useId } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
@@ -26,13 +27,18 @@ export const inputClassName = cn(
   "aria-invalid:border-destructive"
 );
 
-export function Field({ label, id, className, ...inputProps }) {
+// The name is what the server action reads. The id is made up by React, because
+// Next.js keeps earlier pages hidden in the document: two fields called "email"
+// would mix up their labels.
+export function Field({ label, name, className, ...inputProps }) {
+  const id = useId();
+
   return (
     <div className="space-y-1.5">
       <label htmlFor={id} className="text-sm font-medium">
         {label}
       </label>
-      <input id={id} name={id} className={cn(inputClassName, className)} {...inputProps} />
+      <input id={id} name={name} className={cn(inputClassName, className)} {...inputProps} />
     </div>
   );
 }
