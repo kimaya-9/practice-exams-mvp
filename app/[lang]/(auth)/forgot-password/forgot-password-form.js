@@ -5,15 +5,15 @@ import { Button } from "@/components/ui/button";
 import { Field, FormMessage } from "@/components/auth-form";
 import { requestPasswordReset } from "../actions";
 
-export function ForgotPasswordForm() {
+export function ForgotPasswordForm({ texts }) {
   const [state, formAction, pending] = useActionState(requestPasswordReset, {});
 
   return (
     <form action={formAction} className="space-y-4">
-      <Field id="email" label="Email" type="email" autoComplete="email" required />
+      <Field id="email" label={texts.email} type="email" autoComplete="email" required />
       <FormMessage error={state.error} message={state.message} />
       <Button type="submit" size="lg" className="w-full" disabled={pending}>
-        {pending ? "Sending…" : "Send reset link"}
+        {pending ? texts.pending : texts.submit}
       </Button>
     </form>
   );

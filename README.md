@@ -58,6 +58,13 @@ Parents spend a lot of time putting practice exams together: searching for works
 ### Demo mode (no AI costs)
 `AI_MODE=demo` in `.env.local` (the default) uses sample questions instead of calling the AI. Everything else works the same. For real AI questions, set `AI_MODE=live` and add an `ANTHROPIC_API_KEY`.
 
+## Languages
+The app is in English and German. The first visit follows the browser's language; the **EN | DE** switch in the header changes it and remembers the choice on that device.
+
+- All texts are in [`lib/texts/en.js`](lib/texts/en.js) and [`lib/texts/de.js`](lib/texts/de.js), under the same names. To change a text, edit it there. If a translation is missing, `node --test` fails and names it.
+- The pages are in `app/[lang]/`, but the addresses have no language: `/login` is the same link for everyone. `proxy.js` picks the language.
+- The emails from Supabase are not translated.
+
 ## Commands
 | Command | What it does |
 |---|---|
