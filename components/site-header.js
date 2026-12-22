@@ -2,11 +2,12 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { lang } from "next/root-params";
 import { UserRound } from "lucide-react";
+import { Brand } from "@/components/brand";
 import { LanguageSwitch } from "@/components/language-switch";
-import { Logo } from "@/components/logo";
 import { NavLinks, NavLinksFallback } from "@/components/nav-links";
 import { getTexts } from "@/lib/texts";
 
+// Header for signed-in parents.
 export async function SiteHeader() {
   const { header } = await getTexts();
   const navItems = [
@@ -18,13 +19,7 @@ export async function SiteHeader() {
     <header className="sticky top-0 z-10 border-b bg-background">
       {/* On phones the nav links get their own row below the logo. */}
       <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-2 px-4 py-2 sm:h-18 sm:flex-nowrap sm:gap-x-6 sm:py-0">
-        <Link href="/" aria-label={header.home} className="flex items-center gap-2">
-          <Logo className="size-11" />
-          <span className="text-2xl font-bold tracking-tight">
-            <span className="text-primary">Prep</span>
-            <span className="text-brand-orange">Pilot</span>
-          </span>
-        </Link>
+        <Brand label={header.home} />
 
         <nav
           aria-label={header.mainNav}

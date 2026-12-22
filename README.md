@@ -40,7 +40,7 @@ Parents spend a lot of time putting practice exams together: searching for works
    ```bash
    npm run dev
    ```
-4. Open http://localhost:3000. You land on **Sign in**.
+4. Open http://localhost:3000. You see the **start page**; the card at the bottom signs you in.
 5. Sign in as the demo parent: `demo@example.com` with the password from `DEMO_USER_PASSWORD` in your `.env.local`. Or click **Create an account** and use your own email.
 
 ### Your own Supabase project (only if you don't use the provided values)

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { inputClassName } from "@/components/auth-form";
@@ -8,7 +8,8 @@ import { inputClassName } from "@/components/auth-form";
 // A password input with an eye button, so parents can check what they typed.
 // Hidden by default; the eye only changes what is shown, not what is sent.
 // texts: { show, hide }, the names of the eye button.
-export function PasswordField({ label, id, texts, className, ...inputProps }) {
+export function PasswordField({ label, name, texts, className, ...inputProps }) {
+  const id = useId();
   const [visible, setVisible] = useState(false);
   const eyeLabel = visible ? texts.hide : texts.show;
 
@@ -20,7 +21,7 @@ export function PasswordField({ label, id, texts, className, ...inputProps }) {
       <div className="relative">
         <input
           id={id}
-          name={id}
+          name={name}
           type={visible ? "text" : "password"}
           className={cn(inputClassName, "pr-10", className)}
           {...inputProps}

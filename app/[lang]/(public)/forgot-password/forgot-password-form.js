@@ -10,7 +10,7 @@ export function ForgotPasswordForm({ texts }) {
 
   return (
     <form action={formAction} className="space-y-4">
-      <Field id="email" label={texts.email} type="email" autoComplete="email" required />
+      <Field name="email" label={texts.email} type="email" autoComplete="email" required />
       <FormMessage error={state.error} message={state.message} />
       <Button type="submit" size="lg" className="w-full" disabled={pending}>
         {pending ? texts.pending : texts.submit}

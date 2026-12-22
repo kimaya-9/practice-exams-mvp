@@ -16,7 +16,7 @@ export function LoginForm({ texts, passwordTexts }) {
     <form action={formAction} className="space-y-4">
       <input type="hidden" name="next" value={next} />
       <Field
-        id="email"
+        name="email"
         label={texts.email}
         type="email"
         autoComplete="email"
@@ -24,7 +24,7 @@ export function LoginForm({ texts, passwordTexts }) {
         defaultValue={state.email}
       />
       <PasswordField
-        id="password"
+        name="password"
         label={texts.password}
         texts={passwordTexts}
         autoComplete="current-password"
