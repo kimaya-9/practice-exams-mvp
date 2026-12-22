@@ -45,7 +45,7 @@ A signed-in parent SHALL be able to sign out from the account page. After signin
 
 #### Scenario: Back button after sign-out
 - **WHEN** a parent has signed out and then opens `/` directly
-- **THEN** `/login` opens instead
+- **THEN** the start page for signed-out visitors opens and none of their data is shown
 
 ### Requirement: Forgot and reset password
 A parent SHALL be able to request a password-reset email at `/forgot-password`. The link in that email SHALL open `/reset-password`, where they set a new password of at least 8 characters. The request page SHALL show the same confirmation whether or not the email exists.
@@ -78,11 +78,15 @@ Every password field (sign-in, sign-up, new password) SHALL have an eye button t
 - **THEN** the password field hides what is typed
 
 ### Requirement: Protected pages
-Every page except `/login`, `/signup`, `/forgot-password`, `/reset-password` and `/api/health` SHALL require a signed-in parent. A signed-out visitor SHALL be redirected to `/login`, remembering the requested page.
+Every page except `/login`, `/signup`, `/forgot-password`, `/reset-password` and `/api/health` SHALL require a signed-in parent. A signed-out visitor SHALL be redirected to `/login`, remembering the requested page. The only exception is `/`, which SHALL show signed-out visitors the start page and signed-in parents "My exams".
 
 #### Scenario: Signed-out visitor opens the start page
 - **WHEN** a signed-out visitor opens `/`
-- **THEN** they are redirected to `/login`
+- **THEN** the start page is shown at the same address, without any exam data
+
+#### Scenario: Signed-in parent opens the start page
+- **WHEN** a signed-in parent opens `/`
+- **THEN** "My exams" is shown
 
 #### Scenario: Signed-out visitor opens New exam
 - **WHEN** a signed-out visitor opens `/exams/new`
