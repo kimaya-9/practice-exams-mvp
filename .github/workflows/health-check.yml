@@ -21,13 +21,15 @@ jobs:
       - name: Check /api/health
         run: |
           echo "Checking $HEALTH_URL"
-          if ! body=$(curl --silent --show-error --fail-with-body --retry 2 --max-time 30 "$HEALTH_URL"); then
+          # Save the answer to a file: each retry replaces it, so only the last one counts.
+          answer=$(mktemp)
+          if ! curl --silent --show-error --fail-with-body --retry 2 --max-time 30 --output "$answer" "$HEALTH_URL"; then
             echo "::error::No healthy answer from $HEALTH_URL (error, timeout or not HTTP 200)"
-            echo "Response: $body"
+            echo "Response: $(cat "$answer")"
             exit 1
           fi
-          echo "Response: $body"
-          if ! echo "$body" | jq -e '.status == "ok"' > /dev/null; then
+          echo "Response: $(cat "$answer")"
+          if ! jq -e '.status == "ok"' "$answer" > /dev/null; then
             echo "::error::Site answered, but status is not \"ok\""
             exit 1
           fi

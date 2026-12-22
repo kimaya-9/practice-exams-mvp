@@ -23,6 +23,21 @@ On every request, `/api/health` SHALL ask the database a question and report the
 
 ## MODIFIED Requirements
 
+### Requirement: Scheduled live health check
+The live site's `/api/health` SHALL be checked automatically at least every 3 hours and on demand. A check that does not get HTTP 200 with `"status": "ok"` SHALL fail, so that the owner is notified. A short failure that is over on a retry SHALL NOT fail the check.
+
+#### Scenario: Site is healthy
+- **WHEN** the scheduled check runs and the live site answers 200 with `"status": "ok"`
+- **THEN** the check run succeeds
+
+#### Scenario: Site recovers on a retry
+- **WHEN** the first answer is an error and a retry gets 200 with `"status": "ok"`
+- **THEN** the check run succeeds
+
+#### Scenario: Site is down or unhealthy
+- **WHEN** the scheduled check runs and the site answers with an error, times out or reports a status other than "ok"
+- **THEN** the check run fails and shows the last response it received
+
 ### Requirement: Health endpoint
 The backend SHALL answer `GET /api/health` with a JSON body containing `status` ("ok" or "error"), `app` ("preppilot"), `version`, `commit`, `environment`, `database` ("ok" or "error") and `time` (ISO 8601). A healthy backend SHALL answer with HTTP 200 and `status` "ok".
 

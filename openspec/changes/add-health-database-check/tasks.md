@@ -8,7 +8,7 @@
 
 ## 2. Monitoring and docs
 
-- [x] 2.1 Show the response when the scheduled check fails (`--fail-with-body` in `health-check.yml`); verify the script against a healthy and an unhealthy local server
+- [x] 2.1 Show the response when the scheduled check fails (`--fail-with-body` in `health-check.yml`); verify the script against a healthy, an unhealthy and a recovering local server (`tests/health-workflow.test.mjs`)
 - [x] 2.2 Update the README (health check, monitoring, "Verify" step); verify it mentions `database` and what to do when it says "error"
 
 ## 3. Finish

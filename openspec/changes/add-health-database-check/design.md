@@ -24,7 +24,7 @@
 
 **4. HTTP 503 when unhealthy.** The scheduled check already fails on any code other than 200, and 503 means "temporarily unavailable". Its `curl --retry 2` tries again after a 503, so one short hiccup does not send an email.
 
-**5. `curl --fail-with-body` in the workflow.** Plain `--fail` hides the response, so the owner would not see `"database": "error"`. Vercel's logs hold the reason (error code or "timeout" only).
+**5. `curl --fail-with-body` in the workflow.** Plain `--fail` hides the response, so the owner would not see `"database": "error"`. The answer goes to a file (`--output`), because curl then replaces it on every retry; printed answers would pile up and turn a recovered site into a false alarm. Vercel's logs hold the reason (error code or "timeout" only).
 
 ## Risks / Trade-offs
 
