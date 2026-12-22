@@ -27,6 +27,16 @@ export const inputClassName = cn(
   "aria-invalid:border-destructive"
 );
 
+// Red star behind the label of a field that must be filled in. Screen readers skip
+// it: the field's "required" attribute already tells them.
+export function RequiredMark() {
+  return (
+    <span aria-hidden="true" className="ml-0.5 text-destructive">
+      *
+    </span>
+  );
+}
+
 // The name is what the server action reads. The id is made up by React, because
 // Next.js keeps earlier pages hidden in the document: two fields called "email"
 // would mix up their labels.
@@ -37,6 +47,7 @@ export function Field({ label, name, className, ...inputProps }) {
     <div className="space-y-1.5">
       <label htmlFor={id} className="text-sm font-medium">
         {label}
+        {inputProps.required && <RequiredMark />}
       </label>
       <input id={id} name={name} className={cn(inputClassName, className)} {...inputProps} />
     </div>
