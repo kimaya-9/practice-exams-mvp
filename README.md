@@ -56,7 +56,7 @@ Parents spend a lot of time putting practice exams together: searching for works
    Safe to run again: it replaces the demo exams, never duplicates them.
 
 ### Demo mode (no AI costs)
-`AI_MODE=demo` in `.env.local` (the default) uses sample questions instead of calling the AI. Everything else works the same. For real AI questions, set `AI_MODE=live` and add an `ANTHROPIC_API_KEY`.
+`AI_MODE=demo` in `.env.local` (the default) uses sample questions instead of calling the AI. Every question is marked as a sample. Everything else works the same. Real AI questions are not connected yet: with any other value, creating an exam is refused with a message.
 
 ## Languages
 The app is in English and German. The first visit follows the browser's language; the **EN | DE** switch in the header changes it and remembers the choice on that device.
@@ -72,7 +72,7 @@ The app is in English and German. The first visit follows the browser's language
 | `npm run seed` | Create or reset the demo parent `demo@example.com` with two sample exams |
 | `npm run lint` | Check code style |
 | `npm run build` | Build the app for production |
-| `node --test` | Run the regression tests (Jest replaces this in a later phase) |
+| `node --test` | Run the regression tests; run `npm run build` first, because some tests read the finished pages (Jest replaces this in a later phase) |
 | `openspec validate --all --strict --no-interactive` | Check the specs |
 
 ## Deployment
@@ -86,7 +86,7 @@ The app runs on [Vercel](https://vercel.com) (project `preppilot`), connected to
 1. **Branch:** `git switch -c <change-name>`. Never work on `main`.
 2. **Push and open a pull request** against `main`.
 3. **Wait for two things on the PR:**
-   - ✅ **CI check** (`.github/workflows/ci.yml`, job `check`): `npm ci` → lint → regression tests → build → OpenSpec validation. Red = fix it first; click the failing step to see why.
+   - ✅ **CI check** (`.github/workflows/ci.yml`, job `check`): `npm ci` → lint → build → regression tests → OpenSpec validation. Red = fix it first; click the failing step to see why.
    - 🔍 **Vercel preview:** a test copy of the app. Open `<preview-url>/api/health`; it should show `"environment": "preview"` and `"database": "ok"`.
 4. **Merge the PR.** Vercel builds and deploys `main` to production in about a minute.
 5. **Verify:** open https://preppilot-lac-nine.vercel.app/api/health. It should show `"status": "ok"`, `"database": "ok"`, `"environment": "production"` and the new short commit id (compare with `git log --oneline -1` on `main`).
@@ -120,10 +120,12 @@ Secrets are added on Vercel only, never in the repo. `DEMO_USER_PASSWORD` is not
 |---|---|
 | Project setup (Next.js, Tailwind, shadcn/ui) | ✅ |
 | Specs and agent docs (OpenSpec, AGENTS.md) | ✅ |
-| Branded app shell (logo, colours, header, placeholder pages) | ✅ |
+| Branded app shell (logo, colours, header) | ✅ |
 | Deployment (Vercel, health check, CI, scheduled monitoring) | ✅ |
 | Login and database (sign up, sign in, password reset, greeting, name and password settings, Row Level Security, demo seed) | ✅ |
-| Exam generation, review, print | ⏳ |
+| Create an exam: form, sample questions, saved as a draft, list and page of an exam | ✅ |
+| Real AI questions | ⏳ |
+| Edit, approve, print, delete account | ⏳ |
 | Tests, evals, observability | ⏳ |
 
 ## Project docs

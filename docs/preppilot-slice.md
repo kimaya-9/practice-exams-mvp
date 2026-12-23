@@ -8,9 +8,10 @@
 | Order | Change id | Contains |
 |---|---|---|
 | 1 | `add-auth` | Supabase tables + RLS (`supabase/schema.sql`), sign up / sign in / sign out / forgot + reset password, redirect signed-out users to `/login`, account page with email, demo-user seed script |
-| 2 | `add-exam-generation` | Setup form, `lib/ai.js` (demo + live mode), `/api/generate`, save exam as draft, open the review page |
-| 3 | `add-exam-review` | Review & edit page, save edits, approve, generate another version, version links, exam list with status badges |
+| 2 | `add-exam-generation` | Setup form, `lib/ai.js` (demo mode), `/api/generate`, save exam as draft, exam page (read-only), exam list with status badges |
+| 3 | `add-exam-review` | Edit on the exam page, save edits, approve, generate another version, version links |
 | 4 | `add-print-and-delete-account` | Print view (only when approved), delete my account |
+| later | not named yet | Live mode: real AI questions through the same checks |
 
 ## Data
 - **User:** Supabase Auth (id, email)

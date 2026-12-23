@@ -1,7 +1,9 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { Plus } from "lucide-react";
+import { FormMessage } from "@/components/auth-form";
 import { EmptyExams } from "@/components/empty-exams";
+import { ExamList } from "@/components/exam-list";
 import { Greeting } from "@/components/greeting";
 import { buttonVariants } from "@/components/ui/button";
 import { readName } from "@/lib/profile";
@@ -29,7 +31,9 @@ export default async function MyExamsPage() {
       </section>
       <section className="space-y-4">
         <h2 className="text-xl font-semibold tracking-tight">{myExams.title}</h2>
-        <EmptyExams>{myExams.empty}</EmptyExams>
+        <Suspense fallback={<div className="h-64 rounded-2xl border border-dashed bg-card" />}>
+          <ParentExams />
+        </Suspense>
       </section>
     </div>
   );
@@ -40,4 +44,21 @@ async function ParentGreeting() {
   const supabase = await createClient();
   const { data } = await supabase.auth.getUser();
   return <Greeting texts={myExams.greeting} firstName={readName(data.user).firstName} />;
+}
+
+async function ParentExams() {
+  const { myExams, exam } = await getTexts();
+  // Row Level Security only returns the exams of the signed-in parent.
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("exams")
+    .select("id, school_class, subject, topics, status, version, created_at")
+    .order("created_at", { ascending: false });
+  if (error) {
+    console.error(`My exams: not loaded (code ${error.code || "none"})`);
+    return <FormMessage error={myExams.loadError} />;
+  }
+  if (data.length === 0) return <EmptyExams>{myExams.empty}</EmptyExams>;
+
+  return <ExamList exams={data} texts={exam} />;
 }
