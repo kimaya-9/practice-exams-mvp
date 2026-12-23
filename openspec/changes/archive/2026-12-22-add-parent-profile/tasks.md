@@ -17,4 +17,4 @@
 - [x] 3.1 Check phone (375 pixels) and desktop in both languages, keyboard use and reduced motion; verify no text is missing in English or German
 - [x] 3.2 Update the README; run lint, tests, build and `openspec validate --all --strict --no-interactive`; verify all pass
 - [x] 3.3 STOP: the owner looks at the sign-up form, the greeting and the settings
-- [ ] 3.4 Owner: open the PR, check it on the Preview, then merge
+- [x] 3.4 Owner: open the PR, check it on the Preview, then merge
