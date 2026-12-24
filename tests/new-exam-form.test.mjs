@@ -42,3 +42,22 @@ test("the three steps are in one row below the form", { skip }, () => {
     assert.doesNotMatch(html, /<div class="[^"]*lg:grid-cols-\[[^"]*"/, `${language}: a column beside the form`);
   }
 });
+
+const source = readFileSync(new URL("../components/new-exam-form.js", import.meta.url), "utf8");
+
+// Regression: after creating an exam, the browser's Back button showed the
+// remembered list without the new exam.
+test("creating an exam makes the app load its pages again", () => {
+  const success = /if \(answer\.id\) \{(.*?)\} else/s.exec(source)?.[1] ?? "";
+  assert.match(success, /router\.push\(/);
+  assert.match(success, /router\.refresh\(\)/);
+});
+
+// Regression: a parent who opened the language list and kept German got an
+// English exam after choosing the subject English.
+test("opening the language list counts as choosing the language shown", () => {
+  const button = /<button\s+type="button"\s+onClick=\{(\w+)\}[^>]*>\s*\{texts\.changeLanguage\}/.exec(source);
+  assert.ok(button, "no button found");
+  const handler = new RegExp(`function ${button[1]}\\(\\) \\{(.*?)\\n  \\}`, "s").exec(source)?.[1] ?? "";
+  assert.match(handler, /setOwnLanguage\(language\)/);
+});

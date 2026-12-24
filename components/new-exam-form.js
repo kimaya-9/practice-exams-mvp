@@ -27,7 +27,7 @@ export function NewExamForm({ texts, examTexts, signInText }) {
   // The choice in the subject list; with OTHER, a text field holds the subject.
   const [subject, setSubject] = useState("");
   const ownSubject = subject === OTHER;
-  // null: the parent has not chosen a language, so it follows the subject.
+  // null: the parent has not opened the language list, so it follows the subject.
   const [ownLanguage, setOwnLanguage] = useState(null);
   const [choosesLanguage, setChoosesLanguage] = useState(false);
   const language = ownLanguage ?? languageForSubject(subject, examTexts);
@@ -49,6 +49,13 @@ export function NewExamForm({ texts, examTexts, signInText }) {
     setSchoolClass(value);
     const stays = subject === OTHER || subjectsFor(value, texts.subjects).includes(subject);
     if (!stays) setSubject("");
+  }
+
+  // Opening the list is already a choice: a parent who keeps the language shown
+  // does not change anything, so the list itself would not report it.
+  function chooseLanguage() {
+    setOwnLanguage(language);
+    setChoosesLanguage(true);
   }
 
   function clear() {
@@ -89,6 +96,8 @@ export function NewExamForm({ texts, examTexts, signInText }) {
         if (answer.id) {
           created.current = true;
           router.push(examAddress(answer.id, { created: true }));
+          // Otherwise the Back button shows the remembered list without this exam.
+          router.refresh();
         } else if (answer.error === "invalid" && answer.fields) {
           showErrors(answer.fields);
         } else {
@@ -199,7 +208,7 @@ export function NewExamForm({ texts, examTexts, signInText }) {
           <span aria-live="polite">{texts.languageNotes[language]}</span>
           <button
             type="button"
-            onClick={() => setChoosesLanguage(true)}
+            onClick={chooseLanguage}
             className="rounded-sm font-medium text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
           >
             {texts.changeLanguage}

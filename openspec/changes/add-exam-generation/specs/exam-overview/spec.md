@@ -13,6 +13,10 @@ Lets parents find the practice exams they have created and open one to see its s
 - **WHEN** a parent with one approved exam and one draft opens "My exams"
 - **THEN** both are listed with the right badge and the drawing is not shown
 
+#### Scenario: Back after creating an exam
+- **WHEN** a parent opens "My exams", creates an exam and returns with the browser's Back button
+- **THEN** the new exam is in the list without reloading the page
+
 #### Scenario: Parent without exams
 - **WHEN** a parent without exams opens "My exams"
 - **THEN** the drawing and the text are shown

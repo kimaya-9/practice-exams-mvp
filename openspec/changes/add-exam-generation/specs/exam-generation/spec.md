@@ -56,6 +56,10 @@ Exams SHALL be in German unless the subject is English, because most schools in 
 - **WHEN** a parent opens the list with "Change language", sets it to German and then chooses the subject English
 - **THEN** the exam language stays German
 
+#### Scenario: Parent keeps the language shown
+- **WHEN** a parent opens the list with "Change language", leaves it on German and then chooses the subject English
+- **THEN** the exam language stays German
+
 ### Requirement: Help with the topics
 The empty topics field SHALL show an example that fits the chosen class and subject. While the parent types, the form SHALL show each recognised topic as a label, together with how many of the 10 topics are used. The name of the field SHALL be "Topic" while exactly one topic is entered, otherwise "Topics".
 
