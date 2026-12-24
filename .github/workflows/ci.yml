@@ -26,12 +26,13 @@ jobs:
       - name: Lint
         run: npm run lint
 
-      - name: Regression tests
-        # Node's built-in test runner; Jest replaces it in build plan Phase 7.
-        run: node --test
-
       - name: Build
         run: npm run build
+
+      - name: Regression tests
+        # After the build, because some tests read the finished pages.
+        # Node's built-in test runner; Jest replaces it in build plan Phase 7.
+        run: node --test
 
       - name: Validate OpenSpec specs
         # Same OpenSpec version as on the owner's computer, so results match.
