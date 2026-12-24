@@ -14,7 +14,7 @@
 
 ## 3. Finish
 
-- [ ] 3.1 Verify with two accounts that one parent cannot see or open the other's exam
+- [x] 3.1 Verify with two accounts that one parent cannot see or open the other's exam
 - [x] 3.2 Check phone (375 pixels) and desktop in both languages and keyboard use; verify no text is missing in English or German
 - [x] 3.3 Update the README and the order of the changes in `docs/preppilot-slice.md`; run lint, tests, build and `openspec validate --all --strict --no-interactive`; verify all pass
 - [x] 3.4 STOP: the owner creates an exam in English and one in German
