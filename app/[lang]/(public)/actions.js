@@ -1,9 +1,10 @@
 "use server";
 
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { readPassword, readText } from "@/lib/form-data";
+import { lastUseCookie } from "@/lib/last-use";
 import { MIN_PASSWORD_LENGTH } from "@/lib/password";
 import { cleanName, isDemoAccount, isNameTooLong, toUserData } from "@/lib/profile";
 import { openedResetLink } from "@/lib/reset-link";
@@ -31,7 +32,15 @@ export async function signIn(_prevState, formData) {
     return { error: messages.wrongLogin, email };
   }
 
+  await startLastUse();
   redirect(next);
+}
+
+// The 5 hours without use (lib/last-use.js) start when signing in. proxy.js
+// would only store the time with the next page the parent opens.
+async function startLastUse() {
+  const secure = (await siteOrigin()).startsWith("https:");
+  (await cookies()).set(lastUseCookie(secure));
 }
 
 export async function signUp(_prevState, formData) {
@@ -78,6 +87,7 @@ export async function signUp(_prevState, formData) {
     return { message: messages.confirmEmail, ...typed };
   }
 
+  await startLastUse();
   redirect("/");
 }
 

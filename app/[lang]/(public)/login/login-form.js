@@ -9,12 +9,16 @@ import { signIn } from "../actions";
 
 export function LoginForm({ texts, passwordTexts }) {
   // "next" is the page the parent wanted before being sent to /login.
-  const next = useSearchParams().get("next") ?? "/";
+  const params = useSearchParams();
+  const next = params.get("next") ?? "/";
+  // Added by proxy.js after 5 hours without use.
+  const signedOutIdle = params.get("reason") === "idle";
   const [state, formAction, pending] = useActionState(signIn, {});
 
   return (
     <form action={formAction} className="space-y-4">
       <input type="hidden" name="next" value={next} />
+      {!state.error && <FormMessage message={signedOutIdle && texts.idle} />}
       <Field
         name="email"
         label={texts.email}

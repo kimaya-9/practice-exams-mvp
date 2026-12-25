@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { LAST_USE_COOKIE } from "@/lib/last-use";
 import { createClient } from "@/lib/supabase/server";
 import { safeNext } from "@/lib/safe-next";
 
@@ -28,5 +29,9 @@ export async function GET(request) {
     return NextResponse.redirect(`${origin}/reset-password?error=link`);
   }
 
-  return NextResponse.redirect(`${origin}${next}`);
+  // The link is a new login, so an old time of last use no longer counts. After
+  // an invalid link it stays: the link must not extend an old login.
+  const response = NextResponse.redirect(`${origin}${next}`);
+  response.cookies.delete(LAST_USE_COOKIE);
+  return response;
 }

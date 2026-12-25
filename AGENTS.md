@@ -36,6 +36,7 @@ Parents create AI-generated practice exams for their children, check and edit th
 ## Changes
 - `add-preppilot-shell` ← `docs/preppilot-shell.md`
 - `add-deployment-foundation`: Vercel, `/api/health`, CI, scheduled health check (course exercise)
+- `add-auto-sign-out`: sign out after 5 hours without use
 - `add-auth`, `add-exam-generation`, `add-exam-review`, `add-print-and-delete-account` ← `docs/preppilot-slice.md`
 
 ## Later (no OpenSpec change yet)
