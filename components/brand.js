@@ -7,7 +7,7 @@ export function Brand({ label }) {
   return (
     <Link href="/" aria-label={label} className="group flex items-center gap-2">
       <Logo className="size-11 transition-transform duration-300 motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5" />
-      <span className="text-2xl font-bold tracking-tight">
+      <span translate="no" className="text-2xl font-bold tracking-tight">
         <span className="text-primary">Prep</span>
         <span className="text-brand-orange">Pilot</span>
       </span>
