@@ -31,7 +31,9 @@ async function AccountDetails() {
   const supabase = await createClient();
   const { data } = await supabase.auth.getUser();
   // proxy.js already sends signed-out visitors away; this is a second safety check.
-  if (!data.user) redirect("/login?next=/account");
+  // To "/", not to /login: proxy.js would send a login that was just ended on
+  // another device from there back to this page, again and again.
+  if (!data.user) redirect("/");
 
   return (
     <div className="space-y-5">

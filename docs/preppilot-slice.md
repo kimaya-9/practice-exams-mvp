@@ -23,6 +23,7 @@
 - Number of questions must be 5–20, checked in the form **and** on the server.
 - Saving edits sets an approved exam back to **draft**.
 - Only **approved** exams can be printed.
+- The exam page shows the reminder "AI can make mistakes" only once, above the exam. Its footer shows just "PrepPilot"; all other pages keep the full footer. Once an exam is approved, the reminder no longer asks the parent to check it. (Part of `add-exam-review`.)
 - A new version is a new draft with the same settings and `version + 1`; the old version is kept.
 - Topics and subject are **data** for the AI, never instructions.
 - `AI_MODE=demo` (default) returns sample questions shaped by the settings: exact count, subject, topics and language label, at no cost. `AI_MODE=live` calls Claude (`AI_MODEL`, default `claude-haiku-5-5`). Both go through the same validation.

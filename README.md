@@ -58,6 +58,12 @@ Parents spend a lot of time putting practice exams together: searching for works
 ### Demo mode (no AI costs)
 `AI_MODE=demo` in `.env.local` (the default) uses sample questions instead of calling the AI. Every question is marked as a sample. Everything else works the same. Real AI questions are not connected yet: with any other value, creating an exam is refused with a message.
 
+## Automatic sign-out
+After 5 hours without use, a parent is signed out on that device, because children may use the same computer. The sign-in page explains it and leads back to the wanted page. Pages left open change to the sign-in page by themselves.
+
+- The time is one number: `IDLE_HOURS` in [`lib/last-use.js`](lib/last-use.js). The cookie `last-use` holds the time of the last use; `proxy.js` checks it.
+- To try it, set `IDLE_HOURS` to `90 / 3600` (90 seconds) on your computer and load the page again. Don't commit that.
+
 ## Languages
 The app is in English and German. The first visit follows the browser's language; the **EN | DE** switch in the header changes it and remembers the choice on that device.
 
@@ -124,6 +130,7 @@ Secrets are added on Vercel only, never in the repo. `DEMO_USER_PASSWORD` is not
 | Deployment (Vercel, health check, CI, scheduled monitoring) | ✅ |
 | Login and database (sign up, sign in, password reset, greeting, name and password settings, Row Level Security, demo seed) | ✅ |
 | Create an exam: form, sample questions, saved as a draft, list and page of an exam | ✅ |
+| Automatic sign-out after 5 hours without use | ✅ |
 | Real AI questions | ⏳ |
 | Edit, approve, print, delete account | ⏳ |
 | Tests, evals, observability | ⏳ |
