@@ -6,6 +6,7 @@ import { FormMessage, RequiredMark, TextLink, inputClassName } from "@/component
 import { Button } from "@/components/ui/button";
 import { CLASSES, DIFFICULTIES, EXAM_LANGUAGES, MAX_QUESTIONS, MIN_QUESTIONS, checkExamRequest, splitTopics } from "@/lib/exam";
 import { classLabel, examAddress, languageForSubject, subjectsFor, topicExampleFor, topicsLabel } from "@/lib/exam-view";
+import { requestExam } from "@/lib/request-exam";
 import { cn } from "@/lib/utils";
 
 const neverChanges = () => () => {};
@@ -89,7 +90,7 @@ export function NewExamForm({ texts, examTexts, signInText }) {
     setErrors({});
     setProblem(null);
     startTransition(async () => {
-      const answer = await createExam(input);
+      const answer = await requestExam(input);
       busy.current = false;
       // After "await", React needs a new transition for further changes.
       startTransition(() => {
@@ -268,18 +269,4 @@ function Options({ values, label }) {
       {label(value)}
     </option>
   ));
-}
-
-// Returns { id } or { error, fields }.
-async function createExam(input) {
-  try {
-    const response = await fetch("/api/generate", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(input),
-    });
-    return await response.json();
-  } catch {
-    return { error: "tryAgain" };
-  }
 }

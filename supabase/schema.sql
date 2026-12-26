@@ -37,8 +37,15 @@ create table if not exists public.questions (
   unique (exam_id, number)
 );
 
+-- The text before the first change; empty while nothing was changed (section 5).
+alter table public.questions add column if not exists original_question text;
+alter table public.questions add column if not exists original_answer text;
+
 -- Makes "my exams" lookups fast.
 create index if not exists exams_owner_id_idx on public.exams (owner_id);
+
+-- A version number exists only once per exam, also after a double click.
+create unique index if not exists exams_version_once_idx on public.exams (owner_id, series_id, version);
 
 -- ─────────────────────────────────────────────────────────────
 -- 2. Who may use the tables
@@ -138,3 +145,26 @@ create trigger questions_set_exam_draft
   when (old.question is distinct from new.question
         or old.answer is distinct from new.answer)
   execute function public.set_exam_draft_on_question_edit();
+
+-- ─────────────────────────────────────────────────────────────
+-- 5. The first text of a question is kept, so parents can restore it
+-- ─────────────────────────────────────────────────────────────
+create or replace function public.keep_original_question()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  new.original_question := coalesce(old.original_question, old.question);
+  new.original_answer := coalesce(old.original_answer, old.answer);
+  return new;
+end;
+$$;
+
+drop trigger if exists questions_keep_original on public.questions;
+create trigger questions_keep_original
+  before update on public.questions
+  for each row
+  when (old.question is distinct from new.question
+        or old.answer is distinct from new.answer)
+  execute function public.keep_original_question();

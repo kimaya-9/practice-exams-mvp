@@ -49,3 +49,27 @@ test("an unusable result is refused", () => {
 test("a usable result keeps only question and answer", () => {
   assert.deepEqual(checkQuestions([{ question: " 2 + 2? ", answer: "4\n", id: "x" }], 1), [{ question: "2 + 2?", answer: "4" }]);
 });
+
+test("there are 15 kinds per language, all marked and different", async () => {
+  for (const [language, question, answer] of [["English", "Sample question: ", "Sample answer: "], ["German", "Beispielfrage: ", "Beispielantwort: "]]) {
+    const questions = await generateQuestions(exam({ language, numQuestions: 15 }), "demo");
+    assert.equal(new Set(questions.map((item) => item.question)).size, 15);
+    for (const item of questions) {
+      assert.ok(item.question.startsWith(question) && item.answer.startsWith(answer), item.question);
+      assert.ok(item.question.includes("fractions"), item.question);
+    }
+  }
+});
+
+test("another version starts with other kinds", async () => {
+  const ask = async (changes) => (await generateQuestions(exam(changes), "demo")).map(({ question }) => question);
+  const shared = (a, b) => a.filter((question) => b.includes(question)).length;
+  const [first, second, third] = await Promise.all([1, 2, 3].map((version) => ask({ version })));
+  assert.deepEqual(first, await ask({}));
+  assert.deepEqual([shared(first, second), shared(second, third), shared(first, third)], [0, 0, 0]);
+  // 15 kinds are not enough for 10 + 10 questions: the 5 unused ones come first.
+  const [ten, nextTen] = await Promise.all([1, 2].map((version) => ask({ version, numQuestions: 10 })));
+  assert.equal(shared(nextTen.slice(0, 5), ten), 0);
+  const topics = ["fractions", "decimals"];
+  assert.equal(shared(await ask({ topics, version: 1 }), await ask({ topics, version: 2 })), 0);
+});

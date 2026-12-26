@@ -122,3 +122,73 @@ test("a failed undo is logged with the exam id, but without the parent's text", 
   assert.match(logs[1], /exam-1/);
   assert.doesNotMatch(logs.join(), /secret topic|fractions|Mathematics/);
 });
+
+// Another version. stored: Version 1 to 2 of an exam; taken: numbers that
+// another device saves in between.
+const OLD_ID = "3f2b8c1e-6a4d-4e0f-9b7a-0123456789ab";
+const OLD = { series_id: "series-1", school_class: "Class 5", subject: "Englisch", topics: ["past tense"], difficulty: "easy", num_questions: 5, language: "English" };
+
+function versionsDatabase({ user = { id: "parent-1" }, exam = OLD, versions = [1, 2], taken = [], readError = null } = {}) {
+  const saved = { exams: [], questions: [] };
+  const numbers = [...versions];
+  return {
+    saved,
+    auth: { getUser: async () => ({ data: { user } }) },
+    from: (table) => ({
+      select: () => ({ eq: (column, value) => ({
+        maybeSingle: async () => ({ data: readError || value !== OLD_ID ? null : exam, error: readError }),
+        order: () => ({ limit: async () => {
+          assert.deepEqual([column, value], ["series_id", "series-1"]);
+          return { data: [{ version: Math.max(...numbers) }], error: null };
+        } }),
+      }) }),
+      insert(rows) {
+        let result = { data: { id: "exam-new" }, error: null };
+        if (table === "exams" && taken.includes(rows.version)) {
+          numbers.push(rows.version);
+          result = { data: null, error: { code: "23505" } };
+        } else saved[table].push(...[rows].flat());
+        return Object.assign(Promise.resolve(result), { select: () => ({ single: async () => result }) });
+      },
+    }),
+  };
+}
+
+async function sendVersion(database, body = { versionOf: OLD_ID }) {
+  const supabase = versionsDatabase(database);
+  const request = new Request("http://localhost/api/generate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const response = await createExam(request, supabase, { mode: "demo", log: () => {} });
+  return { status: response.status, body: await response.json(), saved: supabase.saved };
+}
+
+test("another version has the same settings and the next number", async () => {
+  // Settings sent by the browser are ignored.
+  const { status, body, saved } = await sendVersion({}, { versionOf: OLD_ID, version: 9, subject: "x", numQuestions: 20 });
+  assert.equal(status, 201);
+  assert.deepEqual(body, { id: "exam-new" });
+  assert.deepEqual(saved.exams, [{ owner_id: "parent-1", ...OLD, status: "draft", version: 3 }]);
+  assert.deepEqual(saved.questions.map(({ number }) => number), [1, 2, 3, 4, 5]);
+});
+
+test("a number that another device just took is skipped, once", async () => {
+  const { status, saved } = await sendVersion({ taken: [3] });
+  assert.equal(status, 201);
+  assert.deepEqual(saved.exams.map(({ version }) => version), [4]);
+  const twice = await sendVersion({ taken: [3, 4] });
+  assert.equal(twice.status, 500);
+  assert.deepEqual(twice.saved, NOTHING);
+});
+
+test("no version without a login or of an exam that the parent does not have", async () => {
+  const cases = [
+    [{ user: null }, OLD_ID, 401, "signedOut"],
+    [{ exam: null }, OLD_ID, 404, "notFound"],
+    [{}, "abc", 404, "notFound"],
+    [{}, { id: OLD_ID }, 404, "notFound"],
+    [{ readError: { code: "XX000" } }, OLD_ID, 500, "tryAgain"],
+  ];
+  for (const [database, versionOf, status, error] of cases) {
+    const answer = await sendVersion(database, { versionOf });
+    assert.deepEqual([answer.status, answer.body, answer.saved], [status, { error }, NOTHING]);
+  }
+});

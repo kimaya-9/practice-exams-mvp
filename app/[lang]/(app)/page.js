@@ -4,14 +4,17 @@ import { Plus } from "lucide-react";
 import { FormMessage } from "@/components/auth-form";
 import { EmptyExams } from "@/components/empty-exams";
 import { ExamList } from "@/components/exam-list";
+import { ExamNotice } from "@/components/exam-notice";
 import { Greeting } from "@/components/greeting";
+import { PageLinks } from "@/components/page-links";
 import { buttonVariants } from "@/components/ui/button";
+import { groupVersions, justApproved, pageOfExams, versionName } from "@/lib/exam-view";
 import { readName } from "@/lib/profile";
 import { createClient } from "@/lib/supabase/server";
 import { getTexts } from "@/lib/texts";
 import { cn } from "@/lib/utils";
 
-export default async function MyExamsPage() {
+export default async function MyExamsPage({ searchParams }) {
   const { myExams } = await getTexts();
 
   return (
@@ -30,9 +33,9 @@ export default async function MyExamsPage() {
         </Link>
       </section>
       <section className="space-y-4">
-        <h2 className="text-xl font-semibold tracking-tight">{myExams.title}</h2>
+        <h2 tabIndex={-1} className="outline-none text-xl font-semibold tracking-tight">{myExams.title}</h2>
         <Suspense fallback={<div className="h-64 rounded-2xl border border-dashed bg-card" />}>
-          <ParentExams />
+          <ParentExams searchParams={searchParams} />
         </Suspense>
       </section>
     </div>
@@ -46,13 +49,13 @@ async function ParentGreeting() {
   return <Greeting texts={myExams.greeting} firstName={readName(data.user).firstName} />;
 }
 
-async function ParentExams() {
+async function ParentExams({ searchParams }) {
   const { myExams, exam } = await getTexts();
   // Row Level Security only returns the exams of the signed-in parent.
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("exams")
-    .select("id, school_class, subject, topics, status, version, created_at")
+    .select("id, school_class, subject, topics, status, version, series_id, created_at")
     .order("created_at", { ascending: false });
   if (error) {
     console.error(`My exams: not loaded (code ${error.code || "none"})`);
@@ -60,5 +63,19 @@ async function ParentExams() {
   }
   if (data.length === 0) return <EmptyExams>{myExams.empty}</EmptyExams>;
 
-  return <ExamList exams={data} texts={exam} />;
+  const query = await searchParams;
+  const { page, pages, groups } = pageOfExams(groupVersions(data), query.page);
+  const approved = justApproved(data, query);
+  return (
+    <>
+      {approved && (
+        <ExamNotice
+          title={exam.approving.doneTitle}
+          text={exam.approving.doneText.replace("{name}", () => versionName(approved, exam))}
+        />
+      )}
+      <ExamList groups={groups} texts={exam} />
+      <PageLinks page={page} pages={pages} texts={myExams.pages} />
+    </>
+  );
 }

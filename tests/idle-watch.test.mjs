@@ -14,16 +14,21 @@ registerHooks({
   },
 });
 const { IdleWatch } = await import("../components/idle-watch.js");
+const { SIGNED_OUT_EVENT, USE_EVENT } = await import("../lib/last-use.js");
 
 const HOUR = 60 * 60 * 1000;
 
 function openPage(t, answer) {
   t.mock.timers.enable({ apis: ["Date", "setInterval"], now: Date.UTC(2027, 0, 4, 18) });
-  const page = { asked: 0, goesTo: null, answer };
+  const page = { asked: 0, told: 0, goesTo: null, answer };
   const location = { pathname: "/exams/1", search: "", replace: (address) => (page.goesTo = address) };
   globalThis.window = Object.assign(new EventTarget(), { location });
   globalThis.document = Object.assign(new EventTarget(), { visibilityState: "visible" });
-  t.mock.method(globalThis, "fetch", async () => {
+  t.mock.method(globalThis, "fetch", async (_address, options) => {
+    if (options.method === "POST") {
+      page.told += 1;
+      return Response.json({ state: page.answer });
+    }
     page.asked += 1;
     if (page.answer === "offline") throw new TypeError("fetch failed");
     return Response.json({ state: page.answer });
@@ -83,4 +88,30 @@ test("a page that the Back button brings back is checked at once", async (t) => 
   const page = openPage(t, "signedOut");
   await page.event(globalThis.window, Object.assign(new Event("pageshow"), { persisted: true }));
   assert.equal(page.goesTo, "/login?next=%2Fexams%2F1");
+});
+
+test("typing starts the 5 hours again and tells the server now and then", async (t) => {
+  const page = openPage(t, "idle");
+  const type = () => page.event(globalThis.window, new Event(USE_EVENT));
+  page.sleep(4.9);
+  await type();
+  await type();
+  assert.equal(page.told, 1);
+  page.sleep(0.3);
+  await page.wake();
+  assert.deepEqual([page.asked, page.goesTo], [0, null]);
+  await type();
+  assert.equal(page.told, 2);
+  // Even if the login has ended, typing does not close the page.
+  assert.equal(page.goesTo, null);
+});
+
+test("before it leaves, it tells the page, so the browser does not ask", async (t) => {
+  const page = openPage(t, "idle");
+  let goesToWhenTold = "not told";
+  globalThis.window.addEventListener(SIGNED_OUT_EVENT, () => (goesToWhenTold = page.goesTo));
+  page.sleep(6);
+  await page.wake();
+  assert.equal(goesToWhenTold, null);
+  assert.match(page.goesTo, /reason=idle/);
 });
