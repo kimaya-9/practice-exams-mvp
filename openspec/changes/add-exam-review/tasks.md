@@ -41,4 +41,5 @@
 - [x] 5.2 Verify that an exam with 10 sample questions still fits on one screen, also with the new kinds and buttons
 - [x] 5.3 Update the README; run lint, tests, build and `openspec validate --all --strict --no-interactive`; verify all pass
 - [x] 5.4 Review the changes for bugs; verify that each finding is fixed or explained
-- [ ] 5.5 Owner: open the PR, check it on the Preview, then merge
+- [x] 5.5 Fix three findings of the review on the pull request (approving a text that was changed in another tab, typing after hours in another tab, same questions after a number was taken); verify each with a regression test
+- [ ] 5.6 Owner: open the PR, check it on the Preview, then merge

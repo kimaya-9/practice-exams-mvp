@@ -151,7 +151,7 @@ test("the database file keeps the first text at a change", () => {
 
 test("a complete draft is approved, and nothing else is changed", async () => {
   const supabase = fakeSupabase();
-  assert.deepEqual(await approveExam(supabase, ID), { ok: true });
+  assert.deepEqual(await approveExam(supabase, ID, STORED), { ok: true });
   assert.deepEqual(supabase.saved, [["exams", { status: "approved" }, "id", ID]]);
 });
 
@@ -166,15 +166,35 @@ test("an exam that must not be approved stays as it is", async () => {
   ];
   for (const [database, id, error] of cases) {
     const supabase = fakeSupabase(database);
-    assert.deepEqual(await approveExam(supabase, id, () => {}), { error });
+    assert.deepEqual(await approveExam(supabase, id, STORED, () => {}), { error });
     assert.deepEqual(supabase.saved, []);
     for (const { exam } of [en, de]) assert.ok(exam.approving.errors[error], error);
   }
 });
 
+// Regression: a page that was still open approved a text that had been changed in
+// another tab, although the parent had not seen it here.
+test("a text that this page did not show is not approved", async () => {
+  const cases = [
+    [edit(1), edit(2, { answer: "old" }), edit(3)],
+    [edit(1), edit(2)],
+    [edit(1), edit(1), edit(3)],
+    [],
+    null,
+    "x",
+    undefined,
+  ];
+  for (const seen of cases) {
+    const supabase = fakeSupabase();
+    assert.deepEqual(await approveExam(supabase, ID, seen), { error: "changed" }, JSON.stringify(seen));
+    assert.deepEqual(supabase.saved, []);
+  }
+  for (const { exam } of [en, de]) assert.ok(exam.approving.errors.changed);
+});
+
 test("approving says so if it did not work", async () => {
-  assert.deepEqual(await approveExam(fakeSupabase({ saveError: { code: "XX000" } }), ID, () => {}), { error: "tryAgain" });
-  assert.deepEqual(await approveExam(fakeSupabase({ found: false }), ID), { error: "notFound" });
+  assert.deepEqual(await approveExam(fakeSupabase({ saveError: { code: "XX000" } }), ID, STORED, () => {}), { error: "tryAgain" });
+  assert.deepEqual(await approveExam(fakeSupabase({ found: false }), ID, STORED), { error: "notFound" });
 });
 
 test("deleting removes exactly one version", async () => {

@@ -18,13 +18,15 @@ The tables already have `status`, `version` and `series_id`, which all versions 
 
 **3. Only changed texts are saved, in one database command.** Either all of them are saved or none. Unchanged texts are left alone, so saving without a change keeps the approval. The server compares them with the stored exam and refuses numbers that do not exist.
 
-**4. The database guards the version numbers.** A new unique index on owner, series and version refuses a second "Version 2". The server then tries once more with the next number. The button is also switched off while an exam is being created.
+**4. The database guards the version numbers.** A new unique index on owner, series and version refuses a second "Version 2". The server then tries once more with the next number and creates new questions for it. The button is also switched off while an exam is being created.
 
-**5. Typing counts as use.** The automatic sign-out measures from the last page that was opened. While the parent types, the page tells the app at most every few minutes that it is in use, and the check for pages left open starts again. A copy of the text in the browser's storage was rejected: a child could find the answers there.
+**5. Typing counts as use.** The automatic sign-out measures from the last page that was opened. While the parent types, the page tells the app at most every few minutes that it is in use, and the check for pages left open starts again. After 5 hours in another tab, it first asks whether the login is still valid. A copy of the text in the browser's storage was rejected: a child could find the answers there.
 
 **6. Another version starts with other sample questions.** The version number decides with which kind the list starts, so no memory of earlier questions is needed. With 15 kinds, three versions with 5 questions about one topic are completely different. After that, kinds repeat.
 
 **7. The message after approving.** It appears in "My exams", because the parent is finished with this exam. The address carries the id, and the message appears only if that exam is really approved. It says that the exam is approved and that printing is the next step. Until printing exists, it says that printing will follow soon; the next change puts the print button into the message.
+
+The page sends the text it shows with the approval, and the server compares it with the stored text. A change saved within the milliseconds between this check and the approval is not noticed → acceptable: closing this gap needs a function in the database, for one parent who would have to do both at the same moment.
 
 **8. The list is sorted in the app.** The page loads all exams of the parent anyway, so a small function groups the versions. It can be tested without a database.
 

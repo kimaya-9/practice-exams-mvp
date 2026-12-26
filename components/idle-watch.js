@@ -14,7 +14,9 @@ export function IdleWatch() {
     let path = window.location.pathname;
     let since = Date.now();
     let told = 0;
+    let asking = false;
 
+    // Returns true if the parent is still signed in.
     async function ask() {
       try {
         const response = await fetch(LAST_USE_ADDRESS, { cache: "no-store" });
@@ -25,8 +27,10 @@ export function IdleWatch() {
           window.dispatchEvent(new Event(SIGNED_OUT_EVENT));
           window.location.replace(address);
         }
+        return state === "signedIn";
       } catch {
         // No connection, e.g. right after waking up: the next check tries again.
+        return false;
       }
     }
 
@@ -40,9 +44,17 @@ export function IdleWatch() {
     }
 
     // The parent is typing. The server is told only now and then.
-    function use() {
+    async function use() {
+      if (isOpenTooLong(since)) {
+        // Counts only if the parent used another tab meanwhile. One question is
+        // enough while the parent types on.
+        if (asking) return;
+        asking = true;
+        const signedIn = await ask();
+        asking = false;
+        if (!signedIn) return;
+      }
       const now = Date.now();
-      if (isOpenTooLong(since, now)) return check();
       since = now;
       if (now - told < TELL_EVERY) return;
       told = now;

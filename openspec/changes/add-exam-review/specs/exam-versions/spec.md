@@ -28,6 +28,10 @@ The new version SHALL get the highest existing number of its exam plus one, no m
 - **WHEN** Versions 1 and 2 exist, the parent deletes Version 2 and creates another version
 - **THEN** the new one is Version 2
 
+#### Scenario: Two devices at the same time
+- **WHEN** a parent creates another version on two devices at the same moment and the app chooses the next number for one of them
+- **THEN** both versions exist with different numbers, and each has the questions made for its own number
+
 #### Scenario: Double click
 - **WHEN** a parent clicks "Create another version" twice quickly
 - **THEN** one new version is created

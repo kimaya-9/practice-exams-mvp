@@ -78,6 +78,13 @@ A parent SHALL be able to approve their own draft on its page while no changes a
 - **WHEN** a parent is editing an exam
 - **THEN** it cannot be approved before the changes are saved or cancelled
 
+### Requirement: Only the text on the page is approved
+If the questions or answers were changed after the page was opened, the exam SHALL not be approved. The page SHALL show the latest text and ask the parent to check it.
+
+#### Scenario: Changed in another tab
+- **WHEN** an exam is open in two tabs, the parent changes an answer in one and clicks "Approve" in the other
+- **THEN** the exam stays a draft, and the second tab shows the new answer and asks the parent to check it
+
 ### Requirement: Changed exams need a new approval
 Saving a changed question or answer SHALL set an approved exam back to draft. The parent SHALL be told this while editing. Saving without a change SHALL keep the approval.
 

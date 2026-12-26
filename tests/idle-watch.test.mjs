@@ -106,6 +106,30 @@ test("typing starts the 5 hours again and tells the server now and then", async 
   assert.equal(page.goesTo, null);
 });
 
+// Regression: after 5 hours in another tab, typing here was never counted again,
+// so the parent could be signed out in the middle of editing.
+test("typing counts again after the parent used another tab for hours", async (t) => {
+  const page = openPage(t, "signedIn");
+  const type = () => page.event(globalThis.window, new Event(USE_EVENT));
+  page.sleep(6);
+  await type();
+  assert.deepEqual([page.asked, page.told, page.goesTo], [1, 1, null]);
+  // The 5 hours started again, so nothing is asked for every letter.
+  await type();
+  page.sleep(4);
+  await page.wake();
+  assert.deepEqual([page.asked, page.goesTo], [1, null]);
+});
+
+test("fast typing asks only once, and an ended login is not renewed", async (t) => {
+  const page = openPage(t, "idle");
+  page.sleep(6);
+  globalThis.window.dispatchEvent(new Event(USE_EVENT));
+  await page.event(globalThis.window, new Event(USE_EVENT));
+  assert.deepEqual([page.asked, page.told], [1, 0]);
+  assert.match(page.goesTo, /reason=idle/);
+});
+
 test("before it leaves, it tells the page, so the browser does not ask", async (t) => {
   const page = openPage(t, "idle");
   let goesToWhenTold = "not told";

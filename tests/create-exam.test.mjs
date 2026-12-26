@@ -179,6 +179,17 @@ test("a number that another device just took is skipped, once", async () => {
   assert.deepEqual(twice.saved, NOTHING);
 });
 
+// Regression: the questions made for the number that was taken were saved again
+// under the next number, so two versions had the same questions.
+test("after a number was taken, the next version gets its own questions", async () => {
+  const texts = ({ saved }) => saved.questions.map(({ question }) => question);
+  const third = texts(await sendVersion());
+  const fourth = texts(await sendVersion({ versions: [1, 2, 3] }));
+  const retried = texts(await sendVersion({ taken: [3] }));
+  assert.deepEqual(retried, fourth);
+  assert.ok(retried.every((question) => !third.includes(question)));
+});
+
 test("no version without a login or of an exam that the parent does not have", async () => {
   const cases = [
     [{ user: null }, OLD_ID, 401, "signedOut"],

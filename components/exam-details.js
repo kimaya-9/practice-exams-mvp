@@ -67,8 +67,10 @@ export function ExamDetails({ exam, versions, texts }) {
   function approveNow() {
     setProblem(null);
     startApproving(async () => {
-      const result = await sendApproval(exam.id);
+      const result = await sendApproval(exam.id, questions.map(({ number, question, answer }) => ({ number, question, answer })));
       startApproving(() => {
+        // Shows the text that was changed in another tab.
+        if (result.error === "changed") router.refresh();
         if (!result.ok) return showProblem(result.error, texts.approving.errors);
         // This exam is done: "My exams" confirms it.
         router.push(listAddress(1, { approved: exam.id }));
@@ -184,9 +186,9 @@ function VersionLinks({ versions, current, label }) {
 }
 
 // No connection, or a new version of the app was published meanwhile.
-async function sendApproval(id) {
+async function sendApproval(id, seen) {
   try {
-    return await approve(id);
+    return await approve(id, seen);
   } catch {
     return { error: "tryAgain" };
   }

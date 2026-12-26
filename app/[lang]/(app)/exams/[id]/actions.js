@@ -10,8 +10,8 @@ export async function saveQuestions(id, questions) {
   return refreshed(await saveEdits(await createClient(), id, questions));
 }
 
-export async function approve(id) {
-  return refreshed(await approveExam(await createClient(), id));
+export async function approve(id, seen) {
+  return refreshed(await approveExam(await createClient(), id, seen));
 }
 
 export async function remove(id) {
