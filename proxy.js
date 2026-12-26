@@ -66,11 +66,23 @@ export async function proxy(request) {
   const idle = hadLogin && !isEmailLink && lastUse === "idle";
 
   const isQuestion = pathname === LAST_USE_ADDRESS;
+  // Typing on a page counts as use, although no page is opened.
+  const isTyping = isQuestion && request.method === "POST";
+
+  // Saving on a page (a server action) answers "signed out" itself. A redirect
+  // would replace the page, and the parent would lose what they typed.
+  const isSaving = request.method === "POST" && request.headers.has("next-action") && !startsWithAny(pathname, [...PUBLIC_PAGES, START_PAGE]);
 
   let signedIn = false;
   if (idle) {
     // Only on this device. Removes the cookies even if Supabase cannot be reached.
     await supabase.auth.signOut({ scope: "local" });
+  } else if (isSaving) {
+    // Asks Supabase, because the login may have been ended on another device. If
+    // only the action noticed that, Next.js would build the page again without a
+    // login, and the typed text would be gone.
+    const { data } = await supabase.auth.getUser();
+    signedIn = Boolean(data?.user);
   } else {
     // Checks the login and refreshes the cookie if needed.
     const { data } = await supabase.auth.getClaims();
@@ -84,7 +96,7 @@ export async function proxy(request) {
       request.cookies.delete(LAST_USE_COOKIE);
       response = keepCookies(NextResponse.next({ request }), response);
       response.cookies.delete(LAST_USE_COOKIE);
-    } else if (signedIn && lastUse === "renew" && !isQuestion) {
+    } else if (signedIn && lastUse === "renew" && (!isQuestion || isTyping)) {
       response.cookies.set(lastUseCookie(request.nextUrl.protocol === "https:"));
     }
   }
@@ -105,7 +117,7 @@ export async function proxy(request) {
 
   // Explains the automatic sign-out, also at "/". Only the password pages open
   // directly, because a parent may come from a link in an email.
-  if (idle && !startsWithAny(pathname, PASSWORD_PAGES)) {
+  if (idle && !isSaving && !startsWithAny(pathname, PASSWORD_PAGES)) {
     const isPublic = startsWithAny(pathname, [...SIGNED_OUT_ONLY, START_PAGE]);
     const wanted = isPublic ? pageAfterLogin(request) : `${pathname}${search}`;
     const loginUrl = request.nextUrl.clone();
@@ -118,7 +130,7 @@ export async function proxy(request) {
 
   const showStartPage = !signedIn && pathname === "/";
 
-  if (!signedIn && !showStartPage && !startsWithAny(pathname, [...PUBLIC_PAGES, START_PAGE])) {
+  if (!signedIn && !isSaving && !showStartPage && !startsWithAny(pathname, [...PUBLIC_PAGES, START_PAGE])) {
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = "/login";
     loginUrl.search = "";
@@ -138,7 +150,12 @@ export async function proxy(request) {
   const page = showStartPage ? START_PAGE : pathname;
   const pageUrl = request.nextUrl.clone();
   pageUrl.pathname = `/${language}${page === "/" ? "" : page}`;
-  return keepCookies(NextResponse.rewrite(pageUrl, { request }), response);
+  response = keepCookies(NextResponse.rewrite(pageUrl, { request }), response);
+  // The browser deletes the login ("set-cookie"), but Next.js must not hear of it:
+  // through this header it would build the page again after the action, without a
+  // login, and the typed text would be gone.
+  if (isSaving && !signedIn) response.headers.delete("x-middleware-set-cookie");
+  return response;
 }
 
 // A new response must carry over any refreshed login cookies, or the parent gets

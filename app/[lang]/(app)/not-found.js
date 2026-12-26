@@ -1,4 +1,4 @@
-import { TextLink } from "@/components/auth-form";
+import { BackLink } from "@/components/back-link";
 import { getTexts } from "@/lib/texts";
 
 export default async function NotFound() {
@@ -9,7 +9,7 @@ export default async function NotFound() {
       <h1 className="text-3xl font-semibold tracking-tight">{notFound.title}</h1>
       <p className="text-muted-foreground">{notFound.description}</p>
       <p>
-        <TextLink href="/">{notFound.home}</TextLink>
+        <BackLink href="/">{notFound.home}</BackLink>
       </p>
     </section>
   );
