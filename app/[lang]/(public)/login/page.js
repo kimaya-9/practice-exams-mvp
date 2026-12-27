@@ -8,12 +8,13 @@ export async function generateMetadata() {
 }
 
 export default async function LoginPage() {
-  const { login, passwordField } = await getTexts();
+  const { login, passwordField, header } = await getTexts();
 
   return (
     <AuthCard
       title={login.title}
       description={login.description}
+      back={{ href: "/", label: header.backToStart }}
       footer={
         <>
           <p>

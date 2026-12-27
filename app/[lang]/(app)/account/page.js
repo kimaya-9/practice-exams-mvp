@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
+import { BackLink } from "@/components/back-link";
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "@/app/[lang]/(public)/actions";
@@ -13,11 +14,14 @@ export async function generateMetadata() {
 }
 
 export default async function AccountPage() {
-  const { account } = await getTexts();
+  const { account, exam } = await getTexts();
 
   return (
-    <section className="space-y-6">
-      <h1 className="text-3xl font-semibold tracking-tight">{account.title}</h1>
+    <section className="-mt-5 space-y-6">
+      <div className="space-y-2">
+        <BackLink href="/">{exam.back}</BackLink>
+        <h1 className="text-3xl font-semibold tracking-tight">{account.title}</h1>
+      </div>
       {/* Reads the login cookie, so it renders inside Suspense. */}
       <Suspense fallback={<div className="h-28 rounded-xl border bg-card" />}>
         <AccountDetails />

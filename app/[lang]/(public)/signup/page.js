@@ -7,12 +7,13 @@ export async function generateMetadata() {
 }
 
 export default async function SignupPage() {
-  const { signup, passwordField } = await getTexts();
+  const { signup, passwordField, header } = await getTexts();
 
   return (
     <AuthCard
       title={signup.title}
       description={signup.description}
+      back={{ href: "/", label: header.backToStart }}
       footer={
         <p>
           {signup.haveAccount} <TextLink href="/login">{signup.signIn}</TextLink>

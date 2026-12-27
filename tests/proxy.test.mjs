@@ -4,6 +4,7 @@ import { beforeEach, test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { registerHooks } from "node:module";
+import { generateKeyPairSync, sign } from "node:crypto";
 
 // Next.js understands "@/lib/…" and "next/server"; plain Node needs a hint.
 const root = new URL("../", import.meta.url);
@@ -31,6 +32,7 @@ const user = { id: "parent-1", aud: "authenticated", email: "parent@example.com"
 let calls;
 let online;
 let refuseRenewal;
+let endedElsewhere;
 globalThis.fetch = async (input) => {
   const url = new URL(input.url ?? input);
   calls.push(url.pathname + url.search);
@@ -39,13 +41,28 @@ globalThis.fetch = async (input) => {
     return Response.json({ code: "refresh_token_not_found", message: "Invalid Refresh Token" }, { status: 400 });
   }
   if (url.pathname.endsWith("/token")) return Response.json(session(3600, "renewed"));
+  if (url.pathname.endsWith("/jwks.json")) return Response.json({ keys: [publicKey] });
+  if (endedElsewhere && url.pathname.endsWith("/user")) {
+    return Response.json({ error_code: "session_not_found", msg: "ended" }, { status: 403 });
+  }
   return url.pathname.endsWith("/logout") ? new Response(null, { status: 204 }) : Response.json(user);
 };
 beforeEach(() => {
   calls = [];
   online = true;
   refuseRenewal = false;
+  endedElsewhere = false;
 });
+
+// Like the real project: the app can check such a login without asking Supabase.
+const keys = generateKeyPairSync("ec", { namedCurve: "P-256" });
+const publicKey = { ...keys.publicKey.export({ format: "jwk" }), kid: "key-1", alg: "ES256", use: "sig", key_ops: ["verify"] };
+function signedSession() {
+  const stored = session(3600);
+  const text = `${encode({ alg: "ES256", typ: "JWT", kid: "key-1" })}.${stored.access_token.split(".")[1]}`;
+  const signature = sign("sha256", Buffer.from(text), { key: keys.privateKey, dsaEncoding: "ieee-p1363" });
+  return { ...stored, access_token: `${text}.${signature.toString("base64url")}` };
+}
 
 function session(seconds, refreshToken = "r") {
   const expires = Math.floor(Date.now() / 1000) + seconds;
@@ -54,11 +71,11 @@ function session(seconds, refreshToken = "r") {
 }
 
 // hours: since the last use; null: no time is stored.
-async function open(path, { hours = null, signedIn = true, method = "GET", expiresIn = 3600 } = {}) {
+async function open(path, { hours = null, signedIn = true, method = "GET", expiresIn = 3600, headers = {}, login = session(expiresIn) } = {}) {
   const cookies = [];
-  if (signedIn) cookies.push(`${LOGIN}=base64-${encode(session(expiresIn))}`);
+  if (signedIn) cookies.push(`${LOGIN}=base64-${encode(login)}`);
   if (hours !== null) cookies.push(`last-use=${Date.now() - hours * HOUR}`);
-  const request = new NextRequest(`https://preppilot.test${path}`, { method, headers: { cookie: cookies.join("; ") } });
+  const request = new NextRequest(`https://preppilot.test${path}`, { method, headers: { ...headers, cookie: cookies.join("; ") } });
   const response = await proxy(request);
   const target = response.headers.get("location");
   return {
@@ -252,4 +269,46 @@ test("the account page does not send a parent to /login and back forever", () =>
   // its token stays valid for up to an hour, and goes from /login to "next".
   const page = readFileSync(new URL("app/[lang]/(app)/account/page.js", root), "utf8");
   assert.doesNotMatch(page, /redirect\(["'`]\/login\?next/);
+});
+
+// A redirect would replace the page and lose what the parent typed, so the
+// code that saves answers "signed out" itself.
+test("saving on a page gets no redirect when signed out", async () => {
+  const save = { method: "POST", headers: { "next-action": "abc" } };
+  const idle = await open("/exams/1", { hours: 6, ...save });
+  assert.equal(idle.goesTo, null);
+  assertSignedOut(idle);
+  assert.ok(!idle.request.cookies.get(LOGIN)?.value);
+  assert.equal((await open("/exams/1", { signedIn: false, ...save })).goesTo, null);
+  // Only for saving: pages still redirect.
+  assert.equal((await open("/exams/1", { signedIn: false, headers: save.headers })).goesTo, "/login?next=%2Fexams%2F1");
+});
+
+// Next.js builds the page again after an action if it finds this header.
+function assertPageStays({ headers }) {
+  assert.match(headers.get("set-cookie"), new RegExp(`${LOGIN}=;`), "the browser must delete the login");
+  assert.equal(headers.get("x-middleware-set-cookie"), null);
+}
+
+// Regression: only the action noticed it, so the page was built again without a
+// login and the typed text was gone.
+test("saving notices a login that was ended on another device", async () => {
+  endedElsewhere = true;
+  const login = signedSession();
+  const page = await open("/exams/1", { login });
+  assert.deepEqual([page.goesTo, page.login], [null, undefined], "the app alone cannot know it");
+  const save = await open("/exams/1", { login, method: "POST", headers: { "next-action": "abc" } });
+  assert.equal(save.goesTo, null);
+  assert.equal(save.login?.value, "");
+  assert.ok(!save.request.cookies.get(LOGIN)?.value, "the action must not see the login");
+  assertPageStays(save.response);
+  // The same after the 5 hours without use.
+  assertPageStays((await open("/exams/1", { hours: 6, method: "POST", headers: { "next-action": "abc" } })).response);
+});
+
+test("typing tells the app that it is in use", async () => {
+  const { response, lastUse } = await open("/api/last-use", { hours: 4, method: "POST" });
+  assert.ok(Date.now() - Number(lastUse.value) < 5000);
+  assert.deepEqual(await response.json(), { state: "signedIn" });
+  assertSignedOut(await open("/api/last-use", { hours: 6, method: "POST" }));
 });

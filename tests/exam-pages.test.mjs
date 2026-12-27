@@ -3,7 +3,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { CLASSES, DIFFICULTIES, EXAM_LANGUAGES, checkExamRequest } from "../lib/exam.js";
-import { classLabel, dateLabel, examAddress, examTextProps, isExamId, isJustCreated, isShortExam, languageForSubject, sortQuestions, subjectsFor, topicExampleFor, topicsLabel } from "../lib/exam-view.js";
+import { classLabel, dateLabel, examAddress, examTextProps, groupVersions, isExamId, isExamPage, isJustCreated, isShortExam, justApproved, languageForSubject, listAddress, pageOfExams, sortQuestions, subjectsFor, topicExampleFor, topicsLabel, versionName } from "../lib/exam-view.js";
+import { SUBJECT_KINDS, subjectDesign } from "../lib/subject-design.js";
 import en from "../lib/texts/en.js";
 import de from "../lib/texts/de.js";
 
@@ -29,6 +30,26 @@ test("only a real exam id is looked up in the database", () => {
   assert.equal(isExamId("3f2b8c1e-6a4d-4e0f-9b7a-0123456789ab"), true);
   for (const id of ["abc", "", undefined, "3f2b8c1e-6a4d-4e0f-9b7a-0123456789ab,x", "3f2b8c1e6a4d4e0f9b7a0123456789ab"]) {
     assert.equal(isExamId(id), false, String(id));
+  }
+});
+
+test("only the page of an exam has the short footer", () => {
+  assert.equal(isExamPage("/exams/3f2b8c1e-6a4d-4e0f-9b7a-0123456789ab"), true);
+  for (const path of ["/", "/exams/new", "/account", "/exams", "/exams/3f2b8c1e-6a4d-4e0f-9b7a-0123456789ab/more"]) {
+    assert.equal(isExamPage(path), false, path);
+  }
+});
+
+test("versions stand together, the exam with the newest version first", () => {
+  const exam = (id, series_id, version) => ({ id, series_id, version });
+  const newestFirst = [exam("d", "tense", 3), exam("c", "tense", 2), exam("b", "fractions", 1), exam("a", "tense", 1)];
+  assert.deepEqual(groupVersions(newestFirst).map((group) => group.map(({ id }) => id)), [["a", "c", "d"], ["b"]]);
+  assert.deepEqual(groupVersions([]), []);
+});
+
+test("every problem with another version has a message in both languages", () => {
+  for (const word of ["signedOut", "notFound", "unavailable", "tryAgain"]) {
+    for (const { exam } of [en, de]) assert.ok(exam.versions.errors[word], word);
   }
 });
 
@@ -111,7 +132,7 @@ test("browsers do not translate the text of an exam", () => {
   assert.match(details, /<p \{\.\.\.examText\}[^>]*>\{question\}</);
   assert.match(details, /<span \{\.\.\.examText\}>\{answer\}</);
   assert.match(details, /<span key="topics" translate="no">\{exam\.topics\.join/);
-  assert.match(source("exam-list"), /<span translate="no"[^>]*>\{exam\.topics\.join/);
+  assert.match(source("exam-list"), /<p translate="no"[^>]*>\{versions\[0\]\.topics\.join/);
 });
 
 test("one topic is called topic, several are called topics", () => {
@@ -139,10 +160,12 @@ test("questions are one list with one question per row", () => {
   assert.doesNotMatch(details, /overflow-(y-)?(auto|scroll)|max-h-/);
 });
 
-test("the message after creating stands out and is announced", () => {
-  const page = readFileSync(new URL("../app/[lang]/(app)/exams/[id]/page.js", import.meta.url), "utf8");
-  const box = /<div\s+role="status"\s+className="([^"]*)"/.exec(page)?.[1] ?? "";
+test("the messages after creating and approving stand out and are announced", () => {
+  const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
+  const box = /role="status"\s+className="([^"]*)"/.exec(read("components/exam-notice.js"))?.[1] ?? "";
   assert.match(box, /border-2 border-primary/);
+  assert.match(read("app/[lang]/(app)/exams/[id]/page.js"), /<ExamNotice title=\{texts.createdTitle\}/);
+  assert.match(read("app/[lang]/(app)/page.js"), /<ExamNotice\s+title=\{exam.approving.doneTitle\}/);
 });
 
 // Regression: on a tall screen, 10 questions were small and half the page empty.
@@ -161,6 +184,98 @@ test("title, details and questions stand on one sheet, notes for the parent abov
   const details = readFileSync(new URL("../components/exam-details.js", import.meta.url), "utf8");
   const [above, sheet] = details.split("<article");
   assert.ok(sheet, "no sheet found");
-  for (const part of ["{texts.reminder}", "{texts.back}"]) assert.ok(above.includes(part), part);
+  for (const part of ["{isDraft ? texts.reminder : texts.approving.note}", "{texts.back}"]) assert.ok(above.includes(part), part);
   for (const part of ["<h1", "<dl", "<ol"]) assert.ok(sheet.includes(part), part);
+});
+
+// Regression: with two columns it was not clear which version comes first.
+test("the exams stand in one column", () => {
+  const list = readFileSync(new URL("../components/exam-list.js", import.meta.url), "utf8");
+  assert.match(list, /<ul className="grid /);
+  assert.doesNotMatch(/<ul className="([^"]*)"/.exec(list)[1], /grid-cols|columns-/);
+});
+
+test("every offered subject has its own design, the same in both languages", () => {
+  for (const level of ["primary", "secondary"]) {
+    const designs = [en, de].map(({ newExam }) => newExam.subjects[level].map(subjectDesign));
+    assert.deepEqual(designs[0], designs[1]);
+    for (const part of ["kind", "tile", "edge"]) {
+      assert.equal(new Set(designs[0].map((design) => design[part])).size, designs[0].length, part);
+    }
+    assert.ok(designs[0].every(({ kind }) => kind !== "other"));
+  }
+});
+
+test("typed subjects get a fitting design, and every design has a picture", () => {
+  const typed = { "Physical education": "sport", Musik: "music", Kunst: "art", Spanisch: "spanish", Latein: "latin", Italian: "italian", Religion: "other", "": "other" };
+  for (const [subject, kind] of Object.entries(typed)) assert.equal(subjectDesign(subject).kind, kind, subject);
+  const icons = readFileSync(new URL("../components/subject-icon.js", import.meta.url), "utf8");
+  for (const kind of SUBJECT_KINDS) assert.match(icons, new RegExp(`\\n  ${kind}: `), kind);
+  // Languages show their own letters, not the flag of a country.
+  const letters = [...icons.matchAll(/<Letters>([^<{]+)<\/Letters>/g)].map((match) => match[1]);
+  assert.equal(letters.length, 5);
+  assert.equal(new Set(letters).size, 5);
+  assert.doesNotMatch(icons, /flag/i);
+});
+
+test("texts that change places have an element, so a translated page does not crash", () => {
+  const source = (name) => readFileSync(new URL(`../components/${name}.js`, import.meta.url), "utf8");
+  assert.match(source("footer-text"), /<ShortFooterText \/> : <span>\{text\}<\/span>;/);
+  assert.match(source("exam-details"), /<VersionLinks [^>]*\/> : <span key="version">\{exam\.version\}<\/span>\]/);
+});
+
+test("a page has 10 exams, and every exam is on exactly one page", () => {
+  const exams = (count) => Array.from({ length: count }, (_, i) => [i]);
+  for (const [count, pages] of [[0, 1], [1, 1], [10, 1], [11, 2], [20, 2], [25, 3]]) {
+    const shown = Array.from({ length: pages }, (_, i) => pageOfExams(exams(count), String(i + 1)));
+    assert.ok(shown.every((one, i) => one.page === i + 1 && one.pages === pages && one.groups.length <= 10), String(count));
+    assert.deepEqual(shown.flatMap(({ groups }) => groups), exams(count));
+  }
+});
+
+test("a page that does not exist becomes the nearest one", () => {
+  const exams = Array.from({ length: 11 }, (_, i) => [i]);
+  for (const wanted of [undefined, "", "0", "-1", "1.5", "abc", ["2", "1"], "1"]) assert.equal(pageOfExams(exams, wanted).page, 1, String(wanted));
+  for (const wanted of ["2", "3", "9".repeat(400)]) assert.equal(pageOfExams(exams, wanted).page, 2, wanted);
+  // The only exam of page 2 was deleted.
+  assert.deepEqual(pageOfExams(exams.slice(1), "2"), { page: 1, pages: 1, groups: exams.slice(1) });
+  assert.deepEqual([listAddress(1), listAddress(2)], ["/", "/?page=2"]);
+});
+
+test("the texts for deleting and for the pages have their placeholders", () => {
+  for (const { exam, myExams } of [en, de]) {
+    assert.match(exam.approving.doneText, /\{name\}/);
+    assert.match(exam.versionName, /\{version\}.*\{exam\}/);
+    for (const text of [exam.deleting.button, exam.deleting.question]) assert.match(text, /\{name\}/);
+    assert.match(myExams.pages.current, /\{page\}.*\{pages\}/);
+  }
+});
+
+test("the question before deleting opens without an old error message", () => {
+  const source = readFileSync(new URL("../components/delete-exam.js", import.meta.url), "utf8");
+  assert.match(source, /function ask\(\) \{\s*setProblem\(null\);\s*dialog\.current\.showModal\(\);/);
+  assert.equal(source.split("showModal()").length, 2);
+});
+
+test("approving leads to the list, which confirms it only for an approved exam", () => {
+  const exams = [{ id: "a", status: "approved" }, { id: "b", status: "draft" }];
+  const query = (address) => Object.fromEntries(new URL(address, "http://localhost").searchParams);
+  assert.equal(listAddress(1, { approved: "a" }), "/?approved=a");
+  assert.equal(justApproved(exams, query(listAddress(1, { approved: "a" }))), exams[0]);
+  for (const approved of ["b", "c", "", undefined, ["a", "b"]]) assert.equal(justApproved(exams, { approved }), undefined);
+  assert.equal(versionName({ school_class: "Class 7", subject: "$& English", version: 2 }, en.exam), "Version 2 of Class 7 · $& English");
+  const details = readFileSync(new URL("../components/exam-details.js", import.meta.url), "utf8");
+  assert.match(details, /router\.push\(listAddress\(1, \{ approved: exam\.id \}\)\)/);
+});
+
+test("every page below another one starts with the way back", () => {
+  const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
+  for (const page of ["app/[lang]/(app)/account/page.js", "app/[lang]/(app)/exams/new/page.js", "components/exam-details.js"]) {
+    const source = read(page);
+    const back = source.search(/<BackLink href="\/">\{(exam|texts)\.back\}/);
+    assert.ok(back > 0 && back < source.indexOf("<h1"), page);
+  }
+  for (const [page, href] of [["login", "/"], ["signup", "/"], ["forgot-password", "/login"]]) {
+    assert.ok(read(`app/[lang]/(public)/${page}/page.js`).includes(`back={{ href: "${href}", label: `), page);
+  }
 });

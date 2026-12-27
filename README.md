@@ -45,7 +45,7 @@ Parents spend a lot of time putting practice exams together: searching for works
 
 ### Your own Supabase project (only if you don't use the provided values)
 1. Create a project at [supabase.com](https://supabase.com), region **Frankfurt (eu-central-1)**.
-2. **SQL Editor** → **New query** → paste all of [`supabase/schema.sql`](supabase/schema.sql) → **Run**. It creates the `exams` and `questions` tables with Row Level Security. It is safe to run again.
+2. **SQL Editor** → **New query** → paste all of [`supabase/schema.sql`](supabase/schema.sql) → **Run**. It creates the `exams` and `questions` tables with Row Level Security. It is safe to run again. If a change adds something to this file, run it again **before** you start or deploy the new version.
 3. **Authentication** → **Sign In / Providers** → **Email**: turn **Confirm email** off (for local testing).
 4. **Authentication** → **URL Configuration**: Site URL `http://localhost:3000`; add `http://localhost:3000/**` to Redirect URLs (plus your Vercel URL with `/**` if you deploy).
 5. **Project Settings** → **API Keys**: copy the project URL, the publishable key (`sb_publishable_…`) and the secret key (`sb_secret_…`) into `.env.local`. Choose a `DEMO_USER_PASSWORD` (at least 8 characters).
@@ -57,6 +57,13 @@ Parents spend a lot of time putting practice exams together: searching for works
 
 ### Demo mode (no AI costs)
 `AI_MODE=demo` in `.env.local` (the default) uses sample questions instead of calling the AI. Every question is marked as a sample. Everything else works the same. Real AI questions are not connected yet: with any other value, creating an exam is refused with a message.
+
+## Checking an exam
+- **Edit:** a parent can correct every question and answer. The database keeps the first text, so each change can be taken back later.
+- **Approve:** the parent marks a checked exam as approved. Changing it afterwards makes it a draft again.
+- **Another version:** a new draft with the same settings and other questions. All versions stand in one box in "My exams".
+- **Delete:** the bin deletes one version for good, after a question.
+- **Subject designs:** pictures, letters and colours are in [`lib/subject-design.js`](lib/subject-design.js) and [`components/subject-icon.js`](components/subject-icon.js). "My exams" shows 10 exams per page (`EXAMS_PER_PAGE` in [`lib/exam-view.js`](lib/exam-view.js)).
 
 ## Automatic sign-out
 After 5 hours without use, a parent is signed out on that device, because children may use the same computer. The sign-in page explains it and leads back to the wanted page. Pages left open change to the sign-in page by themselves.
@@ -131,8 +138,9 @@ Secrets are added on Vercel only, never in the repo. `DEMO_USER_PASSWORD` is not
 | Login and database (sign up, sign in, password reset, greeting, name and password settings, Row Level Security, demo seed) | ✅ |
 | Create an exam: form, sample questions, saved as a draft, list and page of an exam | ✅ |
 | Automatic sign-out after 5 hours without use | ✅ |
+| Check an exam: edit, approve, more versions, delete | ✅ |
 | Real AI questions | ⏳ |
-| Edit, approve, print, delete account | ⏳ |
+| Print, delete account | ⏳ |
 | Tests, evals, observability | ⏳ |
 
 ## Project docs

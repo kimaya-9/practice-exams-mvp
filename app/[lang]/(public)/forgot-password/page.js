@@ -13,6 +13,7 @@ export default async function ForgotPasswordPage() {
     <AuthCard
       title={forgotPassword.title}
       description={forgotPassword.description}
+      back={{ href: "/login", label: forgotPassword.back }}
       footer={
         <p>
           {forgotPassword.remembered} <TextLink href="/login">{forgotPassword.signIn}</TextLink>

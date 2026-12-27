@@ -1,14 +1,17 @@
 import { useId } from "react";
 import Link from "next/link";
+import { BackLink } from "@/components/back-link";
 import { cn } from "@/lib/utils";
 
 // Small building blocks shared by the sign-in, sign-up and password pages,
 // so they all look the same and match the PrepPilot shell.
 
-export function AuthCard({ title, description, children, footer }) {
+// back: { href, label } shows the way back above the title.
+export function AuthCard({ title, description, back, children, footer }) {
   return (
     <section className="mx-auto w-full max-w-sm space-y-6">
       <div className="space-y-2">
+        {back && <BackLink href={back.href}>{back.label}</BackLink>}
         <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
         {description && <p className="text-muted-foreground">{description}</p>}
       </div>

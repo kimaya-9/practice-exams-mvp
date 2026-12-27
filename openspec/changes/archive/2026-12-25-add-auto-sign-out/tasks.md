@@ -17,4 +17,4 @@
 - [x] 3.2 Update the README and the list of changes in `AGENTS.md`; run lint, tests, build and `openspec validate --all --strict --no-interactive`; verify all pass
 - [x] 3.3 Review the changes for bugs, because they affect every login; verify that each finding is fixed or explained
 - [x] 3.4 STOP: the owner tries the sign-out and reads the explanation in both languages
-- [ ] 3.5 Owner: open the PR, check signing in on the Preview, then merge
+- [x] 3.5 Owner: open the PR, check signing in on the Preview, then merge
