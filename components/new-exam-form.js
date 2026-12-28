@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { FormMessage, RequiredMark, TextLink, inputClassName } from "@/components/auth-form";
+import { ExamProgress } from "@/components/exam-progress";
 import { Button } from "@/components/ui/button";
 import { CLASSES, DIFFICULTIES, EXAM_LANGUAGES, MAX_QUESTIONS, MIN_QUESTIONS, checkExamRequest, splitTopics } from "@/lib/exam";
 import { classLabel, examAddress, languageForSubject, subjectsFor, topicExampleFor, topicsLabel } from "@/lib/exam-view";
@@ -11,6 +12,12 @@ import { cn } from "@/lib/utils";
 
 const neverChanges = () => () => {};
 const OTHER = "other";
+
+// Everything grows with the height of the window: just enough to fit without
+// scrolling from 650 pixels on. --field is the height of a field. With messages in
+// the form, everything is a bit lower to make room for them.
+const ROOMY = "gap-[clamp(1rem,calc(5.7vh-1.3rem),1.5rem)] p-[clamp(1.25rem,calc(5.7vh-1.05rem),2.5rem)] [--field:clamp(2.5rem,calc(11.4vh-2.125rem),3.75rem)]";
+const COMPACT = "gap-[clamp(1rem,calc(5vh-1.25rem),1.5rem)] p-[clamp(1.25rem,calc(10vh-3.25rem),2rem)] [--field:clamp(2.5rem,calc(10vh-2rem),3.5rem)]";
 
 // texts: newExam, examTexts: exam, signInText: the link shown when signed out.
 export function NewExamForm({ texts, examTexts, signInText }) {
@@ -111,149 +118,160 @@ export function NewExamForm({ texts, examTexts, signInText }) {
   const field = (name) => ({ name, texts, error: texts.fieldErrors[name][errors[name]] });
 
   return (
-    <form ref={formRef} onSubmit={submit} onReset={clear} noValidate className="space-y-5">
-      <p className="text-sm text-muted-foreground">
-        <RequiredMark /> {texts.requiredNote}
-      </p>
-      <div className="grid gap-5 sm:grid-cols-2">
-        <FormField {...field("schoolClass")}>
-          {(props) => (
-            <select {...props} value={schoolClass} onChange={(event) => changeClass(event.target.value)}>
-              <option value="" disabled>
-                {texts.chooseClass}
-              </option>
-              <Options values={CLASSES} label={(value) => classLabel(value, examTexts)} />
-            </select>
-          )}
-        </FormField>
-        <div className="space-y-5">
-          <FormField {...field("subject")} error={ownSubject ? undefined : field("subject").error}>
+    <>
+      <div className="py-[clamp(0rem,calc(8vh-3.6rem),1.25rem)]">
+        <ExamProgress state={pending ? "creating" : "form"} texts={examTexts.progress} />
+      </div>
+      <form ref={formRef} onSubmit={submit} onReset={clear} noValidate className={cn("flex flex-col rounded-xl border bg-card shadow-sm", problem ? COMPACT : ROOMY)}>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <FormField {...field("schoolClass")}>
             {(props) => (
-              <select
-                {...props}
-                name={ownSubject ? "subjectChoice" : "subject"}
-                value={subject}
-                onChange={(event) => setSubject(event.target.value)}
-              >
+              <select {...props} value={schoolClass} onChange={(event) => changeClass(event.target.value)}>
                 <option value="" disabled>
-                  {texts.chooseSubject}
+                  {texts.chooseClass}
                 </option>
-                <Options values={subjects} label={(value) => value} />
-                <option value={OTHER}>{texts.otherSubject}</option>
+                <Options values={CLASSES} label={(value) => classLabel(value, examTexts)} />
               </select>
             )}
           </FormField>
-          {ownSubject && (
-            <FormField {...field("subject")} label={texts.ownSubject}>
-              {(props) => <input {...props} type="text" autoComplete="off" />}
+          <div className="space-y-4">
+            <FormField {...field("subject")} error={ownSubject ? undefined : field("subject").error}>
+              {(props) => (
+                <select
+                  {...props}
+                  name={ownSubject ? "subjectChoice" : "subject"}
+                  value={subject}
+                  onChange={(event) => setSubject(event.target.value)}
+                >
+                  <option value="" disabled>
+                    {texts.chooseSubject}
+                  </option>
+                  <Options values={subjects} label={(value) => value} />
+                  <option value={OTHER}>{texts.otherSubject}</option>
+                </select>
+              )}
             </FormField>
-          )}
-        </div>
-      </div>
-      <FormField {...field("topics")} label={topicsLabel(topics, texts)} hint={texts.topicsHint}>
-        {(props) => (
-          <>
-            {/* One line high; grows with long lists. */}
-            <textarea
-              {...props}
-              rows={1}
-              value={topicsText}
-              onChange={(event) => setTopicsText(event.target.value)}
-              placeholder={`${texts.example} ${topicExampleFor(schoolClass, subject, texts)}`}
-              className={cn(props.className, "field-sizing-content h-auto max-h-60 min-h-10 py-2")}
-            />
-            {topics.length > 0 && (
-              <div className="flex flex-wrap items-center gap-2">
-                <ul aria-label={topics.length === 1 ? texts.yourTopic : texts.yourTopics} className="contents">
-                  {topics.map((topic) => (
-                    <li key={topic} className="max-w-full rounded-full bg-primary/10 px-3 py-1 text-sm wrap-anywhere text-ink">
-                      {topic}
-                    </li>
-                  ))}
-                </ul>
-                <span className="text-sm text-muted-foreground">
-                  {topics.length} {texts.topicsUsed}
-                </span>
-              </div>
+            {ownSubject && (
+              <FormField {...field("subject")} label={texts.ownSubject}>
+                {(props) => <input {...props} type="text" autoComplete="off" />}
+              </FormField>
             )}
-          </>
-        )}
-      </FormField>
-      <div className="grid gap-5 sm:grid-cols-2">
-        <FormField {...field("difficulty")}>
+          </div>
+        </div>
+        <FormField {...field("topics")} label={topicsLabel(topics, texts)} hint={texts.topicsHint}>
           {(props) => (
-            <select {...props} defaultValue="medium">
-              <Options values={DIFFICULTIES} label={(value) => examTexts.difficulties[value]} />
-            </select>
+            <>
+              {/* Up to 4 lines when empty. Makes room for the list of topics and for messages. */}
+              <textarea
+                {...props}
+                rows={1}
+                value={topicsText}
+                onChange={(event) => setTopicsText(event.target.value)}
+                placeholder={`${texts.example} ${topicExampleFor(schoolClass, subject, texts)}`}
+                className={cn(props.className, "block field-sizing-content h-auto max-h-60 py-2", problem ? "min-h-10" : topics.length > 0 ? "min-h-[clamp(2.5rem,calc(80vh-32.125rem),3.875rem)]" : "min-h-[clamp(2.5rem,calc(80vh-30rem),6rem)]")}
+              />
+              {topics.length > 0 && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <ul aria-label={topics.length === 1 ? texts.yourTopic : texts.yourTopics} className="contents">
+                    {topics.map((topic) => (
+                      <li key={topic} className="max-w-full rounded-full bg-primary/10 px-3 py-1 text-sm wrap-anywhere text-ink">
+                        {topic}
+                      </li>
+                    ))}
+                  </ul>
+                  <span className="text-sm text-muted-foreground">
+                    {topics.length} {texts.topicsUsed}
+                  </span>
+                </div>
+              )}
+            </>
           )}
         </FormField>
-        <FormField {...field("numQuestions")} hint={texts.numQuestionsHint}>
-          {(props) => (
-            <input {...props} type="number" inputMode="numeric" min={MIN_QUESTIONS} max={MAX_QUESTIONS} defaultValue={10} />
-          )}
-        </FormField>
-      </div>
-      {choosesLanguage ? (
-        <div className="grid gap-5 sm:grid-cols-2">
-          <FormField {...field("language")}>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <FormField {...field("difficulty")}>
             {(props) => (
-              <select {...props} autoFocus value={language} onChange={(event) => setOwnLanguage(event.target.value)}>
-                <Options values={EXAM_LANGUAGES} label={(value) => examTexts.languages[value]} />
+              <select {...props} defaultValue="medium">
+                <Options values={DIFFICULTIES} label={(value) => examTexts.difficulties[value]} />
               </select>
             )}
           </FormField>
+          <FormField {...field("numQuestions")} hint={texts.numQuestionsHint}>
+            {(props) => (
+              <input {...props} type="number" inputMode="numeric" min={MIN_QUESTIONS} max={MAX_QUESTIONS} defaultValue={10} />
+            )}
+          </FormField>
         </div>
-      ) : (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-          <input type="hidden" name="language" value={language} />
-          <span aria-live="polite">{texts.languageNotes[language]}</span>
-          <button
-            type="button"
-            onClick={chooseLanguage}
-            className="rounded-sm font-medium text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
-          >
-            {texts.changeLanguage}
-          </button>
+        <FormMessage error={problem && texts.errors[problem]}>
+          {problem === "signedOut" && <TextLink href="/login?next=/exams/new">{signInText}</TextLink>}
+        </FormMessage>
+        {/* Always on the page, so screen readers notice when the text appears. */}
+        <p role="status" className="sr-only">
+          {pending ? texts.pending : ""}
+        </p>
+        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+          {choosesLanguage ? (
+            <div className="w-56">
+              <FormField {...field("language")}>
+                {(props) => (
+                  <select {...props} autoFocus value={language} onChange={(event) => setOwnLanguage(event.target.value)}>
+                    <Options values={EXAM_LANGUAGES} label={(value) => examTexts.languages[value]} />
+                  </select>
+                )}
+              </FormField>
+            </div>
+          ) : (
+            <div className="flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+              <input type="hidden" name="language" value={language} />
+              <span aria-live="polite">{texts.languageNotes[language]}</span>
+              <button
+                type="button"
+                onClick={chooseLanguage}
+                className="rounded-sm font-medium text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+              >
+                {texts.changeLanguage}
+              </button>
+            </div>
+          )}
+          <div className="flex items-center gap-4">
+            <p className="text-sm text-muted-foreground">
+              <RequiredMark /> {texts.requiredNote}
+            </p>
+            <Button type="submit" size="lg" className="h-11 px-5 text-base" disabled={!ready || pending}>
+              {pending ? texts.pending : texts.submit}
+            </Button>
+          </div>
         </div>
-      )}
-      <FormMessage error={problem && texts.errors[problem]}>
-        {problem === "signedOut" && <TextLink href="/login?next=/exams/new">{signInText}</TextLink>}
-      </FormMessage>
-      {/* Always on the page, so screen readers notice when the text appears. */}
-      <p role="status" className="sr-only">
-        {pending ? texts.pending : ""}
-      </p>
-      <Button type="submit" size="lg" className="h-11 px-5 text-base" disabled={!ready || pending}>
-        {pending ? texts.pending : texts.submit}
-      </Button>
-    </form>
+      </form>
+    </>
   );
 }
 
-// Label, field, hint and error message, connected for screen readers.
+// Label with the hint beside it, field and error message, connected for screen readers.
 function FormField({ name, texts, label = texts[name], error, hint, children }) {
   const id = useId();
   const describedBy = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ");
 
   return (
     <div className="min-w-0 space-y-1.5">
-      <label htmlFor={id} className="text-sm font-medium">
-        {label}
-        <RequiredMark />
-      </label>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+        <label htmlFor={id} className="text-sm font-medium">
+          {label}
+          <RequiredMark />
+        </label>
+        {hint && (
+          <p id={`${id}-hint`} className="text-sm text-muted-foreground">
+            {hint}
+          </p>
+        )}
+      </div>
       {children({
         id,
         name,
         required: true,
-        className: inputClassName,
+        className: cn(inputClassName, "h-(--field)"),
         "aria-invalid": error ? true : undefined,
         "aria-describedby": describedBy || undefined,
       })}
-      {hint && (
-        <p id={`${id}-hint`} className="text-sm text-muted-foreground">
-          {hint}
-        </p>
-      )}
       {error && (
         <p id={`${id}-error`} className="text-sm text-destructive">
           {error}

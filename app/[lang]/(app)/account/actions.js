@@ -1,11 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { createClient as createPlainClient } from "@supabase/supabase-js";
+import { checkPassword, isWrongPassword } from "@/lib/check-password";
 import { readPassword, readText } from "@/lib/form-data";
-import { MIN_PASSWORD_LENGTH } from "@/lib/password";
+import { newPasswordError } from "@/lib/password";
 import { cleanName, isDemoAccount, isNameTooLong, toUserData } from "@/lib/profile";
-import { getSupabaseEnv } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
 import { getRequestTexts } from "@/lib/texts/request";
 
@@ -43,12 +42,15 @@ export async function changeName(_prevState, formData) {
 }
 
 export async function changePassword(_prevState, formData) {
-  const { messages } = await getRequestTexts();
+  const texts = await getRequestTexts();
+  const { messages } = texts;
   const currentPassword = readPassword(formData, "currentPassword");
   const newPassword = readPassword(formData, "newPassword");
 
   if (!currentPassword) return { error: messages.enterCurrentPassword };
-  if (newPassword.length < MIN_PASSWORD_LENGTH) return { error: messages.newPasswordTooShort };
+  if (!newPassword) return { error: messages.enterNewPassword };
+  const problem = newPasswordError(newPassword, texts);
+  if (problem) return { error: problem };
 
   const supabase = await createClient();
   const { user, error: refused } = await getChangeableUser(supabase, messages);
@@ -56,8 +58,7 @@ export async function changePassword(_prevState, formData) {
 
   const { error: checkError } = await checkPassword(user.email, currentPassword);
   if (checkError) {
-    const wrong = checkError.code === "invalid_credentials";
-    return { error: wrong ? messages.wrongCurrentPassword : messages.passwordChangeFailed };
+    return { error: isWrongPassword(checkError) ? messages.wrongCurrentPassword : messages.passwordChangeFailed };
   }
 
   const { error } = await supabase.auth.updateUser({ password: newPassword });
@@ -70,16 +71,4 @@ export async function changePassword(_prevState, formData) {
   // Whoever is still signed in elsewhere needs the new password now.
   const { error: othersError } = await supabase.auth.signOut({ scope: "others" });
   return { message: othersError ? messages.passwordChangedOnly : messages.passwordChanged };
-}
-
-// Tries a sign-in on a separate connection without cookies, so the parent's own
-// login is not touched, and ends that extra login again.
-async function checkPassword(email, password) {
-  const { url, publishableKey } = getSupabaseEnv();
-  const supabase = createPlainClient(url, publishableKey, {
-    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-  });
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
-  if (!error) await supabase.auth.signOut({ scope: "local" });
-  return { error };
 }

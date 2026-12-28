@@ -24,7 +24,8 @@ export function PasswordField({ label, name, texts, className, ...inputProps }) 
           id={id}
           name={name}
           type={visible ? "text" : "password"}
-          className={cn(inputClassName, "pr-10", className)}
+          // Edge would show its own eye next to this one.
+          className={cn(inputClassName, "pr-10 [&::-ms-reveal]:hidden", className)}
           {...inputProps}
         />
         <button

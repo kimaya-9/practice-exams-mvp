@@ -29,18 +29,23 @@ test("the subjects are options of a normal dropdown", { skip }, () => {
   }
 });
 
-// Regression: the steps stood beside the form and left an empty space below them.
-test("the three steps are in one row below the form", { skip }, () => {
-  for (const [language, title] of [["en", "What happens next"], ["de", "So geht es weiter"]]) {
+// Regression: a column beside the form left an empty space below it, and boxes
+// below the form made the page too high for a laptop.
+test("the form is narrow, with the progress bar above and nothing below or beside it", { skip }, () => {
+  for (const [language, title, bar] of [["en", "What happens next", "Steps to your printed exam"], ["de", "So geht es weiter", "Schritte bis zum gedruckten Test"]]) {
     const html = readFileSync(page(language), "utf8");
-    const [form, below] = html.split("</form>");
-    assert.ok(!form.includes(`${title}</h2>`), `${language}: steps before the form`);
-    assert.ok(below?.includes(`${title}</h2>`), `${language}: no steps below the form`);
-    const list = /<ol class="([^"]*)"/.exec(below)?.[1] ?? "";
-    assert.match(list, /sm:grid-cols-3/, language);
-    assert.doesNotMatch(list, /lg:grid-cols-1/, `${language}: stacked on wide screens`);
+    assert.ok(html.split("<form")[0].includes(`aria-label="${bar}"`), `${language}: no bar above the form`);
+    assert.match(html, /<section class="[^"]*max-w-3xl/, language);
+    assert.ok(!html.includes(`${title}</h2>`), `${language}: boxes are back`);
     assert.doesNotMatch(html, /<div class="[^"]*lg:grid-cols-\[[^"]*"/, `${language}: a column beside the form`);
   }
+});
+
+// Regression: on tall screens, the free height became large gaps between the rows.
+test("the gaps stay small, and the topics have at most 4 lines when empty", { skip }, () => {
+  const html = readFileSync(page("en"), "utf8");
+  assert.doesNotMatch(/<form[^>]* class="([^"]*)"/.exec(html)[1], /justify-between/);
+  assert.match(/<textarea[^>]*class="([^"]*)"/.exec(html)[1], /min-h-\[clamp\([^\]]*,6rem\)\]/);
 });
 
 const source = readFileSync(new URL("../components/new-exam-form.js", import.meta.url), "utf8");
