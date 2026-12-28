@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { passwordChangeError } from "@/lib/auth-messages";
 import { checkPassword, isWrongPassword } from "@/lib/check-password";
 import { readPassword, readText } from "@/lib/form-data";
 import { newPasswordError } from "@/lib/password";
@@ -62,11 +63,7 @@ export async function changePassword(_prevState, formData) {
   }
 
   const { error } = await supabase.auth.updateUser({ password: newPassword });
-  if (error) {
-    if (error.code === "same_password") return { error: messages.samePassword };
-    if (error.code === "weak_password") return { error: messages.weakPassword };
-    return { error: messages.passwordChangeFailed };
-  }
+  if (error) return { error: passwordChangeError(error, messages) };
 
   // Whoever is still signed in elsewhere needs the new password now.
   const { error: othersError } = await supabase.auth.signOut({ scope: "others" });

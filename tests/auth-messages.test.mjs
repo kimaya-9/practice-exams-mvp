@@ -13,6 +13,7 @@ const fakes = {
   "next/cache": "export const revalidatePath = () => {};",
   "next/headers": "export const cookies = async () => ({ set() {} }); export const headers = async () => new Headers({ origin: 'https://preppilot.test' });",
   "next/navigation": "export const redirect = (address) => { throw new Error('goes to ' + address); };",
+  "@/lib/check-password": "export const checkPassword = async () => ({ error: null }); export const isWrongPassword = () => false;",
   "@/lib/supabase/server": "export const createClient = async () => ({ auth: globalThis.fake.auth });",
   "@/lib/texts/request": "export const getRequestTexts = async () => globalThis.fake.texts;",
 };
@@ -154,6 +155,23 @@ test("the password rule also counts for a reset link and on the account page", a
   assert.equal((await changePassword({}, form({ currentPassword: "old", newPassword: "" }))).error, en.messages.enterNewPassword);
   assert.equal((await requestPasswordReset({}, form({ email: "parent" }))).error, en.messages.invalidEmail);
   assert.deepEqual(calls, []);
+});
+
+// Both forms use passwordChangeError(), so they can never explain a problem differently.
+test("a refused new password is explained the same way after a reset link and on the account page", async () => {
+  const auth = globalThis.fake.auth;
+  auth.getUser = async () => ({ data: { user: { email: EMAIL } } });
+  auth.getClaims = async () => ({ data: { claims: { amr: [{ method: "recovery", timestamp: Date.now() / 1000 }] } } });
+  for (const [code, name] of [["same_password", "samePassword"], ["weak_password", "weakPassword"], ["something_new", "passwordChangeFailed"], [undefined, "passwordChangeFailed"]]) {
+    fails(code);
+    assert.ok(en.messages[name] && de.messages[name], name);
+    assert.equal((await updatePassword({}, form({ password: GOOD }))).error, en.messages[name], `reset link: ${code}`);
+    assert.equal((await changePassword({}, form({ currentPassword: "old", newPassword: GOOD }))).error, en.messages[name], `account page: ${code}`);
+  }
+  assert.deepEqual(calls, Array(8).fill("updateUser"));
+  // Only unknown problems are logged, and only their code, never the email address.
+  const [unknown, none] = ["something_new", "none"].map((code) => `Password change failed (code ${code})`);
+  assert.deepEqual(logs, [unknown, unknown, none, none]);
 });
 
 // Regression: React empties the form, so a small typing mistake deleted the whole address.

@@ -2,7 +2,7 @@
 
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { emailError, signInError, signUpError } from "@/lib/auth-messages";
+import { emailError, passwordChangeError, signInError, signUpError } from "@/lib/auth-messages";
 import { createClient } from "@/lib/supabase/server";
 import { readPassword, readText } from "@/lib/form-data";
 import { lastUseCookie } from "@/lib/last-use";
@@ -153,13 +153,7 @@ export async function updatePassword(_prevState, formData) {
 
   const { error } = await supabase.auth.updateUser({ password });
   if (error) {
-    if (error.code === "same_password") {
-      return { error: messages.samePassword };
-    }
-    if (error.code === "weak_password") {
-      return { error: messages.weakPassword };
-    }
-    return { error: messages.passwordChangeFailed };
+    return { error: passwordChangeError(error, messages) };
   }
 
   // Signing in with the new password replaces the login from the link, so one
