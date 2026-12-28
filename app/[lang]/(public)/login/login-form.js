@@ -5,20 +5,20 @@ import { useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Field, FormMessage, TextLink } from "@/components/auth-form";
 import { PasswordField } from "@/components/password-field";
+import { signInNotice } from "@/lib/sign-in-notice";
 import { signIn } from "../actions";
 
 export function LoginForm({ texts, passwordTexts }) {
   // "next" is the page the parent wanted before being sent to /login.
   const params = useSearchParams();
   const next = params.get("next") ?? "/";
-  // Added by proxy.js after 5 hours without use.
-  const signedOutIdle = params.get("reason") === "idle";
+  const notice = signInNotice(params.get("reason"), texts);
   const [state, formAction, pending] = useActionState(signIn, {});
 
   return (
-    <form action={formAction} className="space-y-4">
+    <form action={formAction} noValidate className="space-y-4">
       <input type="hidden" name="next" value={next} />
-      {!state.error && <FormMessage message={signedOutIdle && texts.idle} />}
+      {!state.error && <FormMessage message={notice} />}
       <Field
         name="email"
         label={texts.email}

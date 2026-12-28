@@ -6,6 +6,8 @@ import { createClient } from "@/lib/supabase/server";
 import { signOut } from "@/app/[lang]/(public)/actions";
 import { isDemoAccount, readName } from "@/lib/profile";
 import { getTexts } from "@/lib/texts";
+import { cn } from "@/lib/utils";
+import { DeleteAccount } from "./delete-account";
 import { NameForm } from "./name-form";
 import { PasswordForm } from "./password-form";
 
@@ -31,7 +33,7 @@ export default async function AccountPage() {
 }
 
 async function AccountDetails() {
-  const { account, passwordField } = await getTexts();
+  const { account, header, passwordField } = await getTexts();
   const supabase = await createClient();
   const { data } = await supabase.auth.getUser();
   // proxy.js already sends signed-out visitors away; this is a second safety check.
@@ -62,15 +64,18 @@ async function AccountDetails() {
           <SettingsCard title={account.passwordTitle} description={account.passwordDescription}>
             <PasswordForm texts={account} passwordTexts={passwordField} email={data.user.email} />
           </SettingsCard>
+          <SettingsCard title={account.deleting.title} description={account.deleting.description} className="md:col-span-2">
+            <DeleteAccount texts={account} passwordTexts={passwordField} email={data.user.email} signInText={header.signIn} />
+          </SettingsCard>
         </div>
       )}
     </div>
   );
 }
 
-function SettingsCard({ title, description, children }) {
+function SettingsCard({ title, description, className, children }) {
   return (
-    <section className="space-y-5 rounded-xl border bg-card p-6 shadow-sm">
+    <section className={cn("space-y-5 rounded-xl border bg-card p-6 shadow-sm", className)}>
       <div className="space-y-1">
         <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
         <p className="text-sm text-muted-foreground">{description}</p>

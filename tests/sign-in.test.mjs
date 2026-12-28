@@ -9,7 +9,7 @@ const fakes = {
   "next/headers": "export const cookies = async () => globalThis.fake.cookies; export const headers = async () => globalThis.fake.headers;",
   "next/navigation": "export const redirect = (address) => { throw new Error('goes to ' + address); };",
   "@/lib/supabase/server": "export const createClient = async () => globalThis.fake.supabase;",
-  "@/lib/texts/request": "export const getRequestTexts = async () => ({ messages: { wrongLogin: 'wrong', confirmEmail: 'confirm' } });",
+  "@/lib/texts/request": "export const getRequestTexts = async () => ({ messages: { wrongLogin: 'wrong', confirmEmail: 'confirm' }, passwordField: {} });",
 };
 registerHooks({
   resolve(name, context, next) {
@@ -34,7 +34,7 @@ beforeEach(() => {
 
 function form(next = "/exams/1") {
   const data = new FormData();
-  for (const [name, value] of Object.entries({ email: "parent@example.com", password: "invented-value", next })) data.set(name, value);
+  for (const [name, value] of Object.entries({ email: "parent@example.com", password: "invented-value1", next })) data.set(name, value);
   return data;
 }
 

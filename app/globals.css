@@ -143,6 +143,28 @@
   html {
     @apply font-sans;
   }
+  /* A hand over everything that can be clicked. Browsers show it only for links.
+     Text fields keep the text cursor. */
+  a[href],
+  button:not(:disabled),
+  select:not(:disabled),
+  input[type="checkbox"]:not(:disabled),
+  label:has(input[type="checkbox"]:not(:disabled)) {
+    cursor: pointer;
+  }
+}
+
+/* ── Paper ────────────────────────────────────────────────── */
+@page {
+  size: A4 portrait;
+  margin: 15mm;
+  /* Own, empty edges: otherwise the browser prints its date, title and address. */
+  @top-left { content: ""; }
+  @top-center { content: ""; }
+  @top-right { content: ""; }
+  @bottom-left { content: ""; }
+  @bottom-center { content: ""; }
+  @bottom-right { content: ""; }
 }
 
 /* ── Movement ─────────────────────────────────────────────── */

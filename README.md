@@ -65,6 +65,21 @@ Parents spend a lot of time putting practice exams together: searching for works
 - **Delete:** the bin deletes one version for good, after a question.
 - **Subject designs:** pictures, letters and colours are in [`lib/subject-design.js`](lib/subject-design.js) and [`components/subject-icon.js`](components/subject-icon.js). "My exams" shows 10 exams per page (`EXAMS_PER_PAGE` in [`lib/exam-view.js`](lib/exam-view.js)).
 
+## Printing an exam
+1. Approve the exam. A draft cannot be printed.
+2. Click **Print** in the message "Exam approved" or on the page of the exam.
+3. Click **Print question paper** for your child, and **Print answer sheet** for yourself. They are printed separately, so the answers never stand on the back of the questions.
+4. The browser's print window opens. Select your printer at the top, or save a PDF. It is named like "PrepPilot - Class 5 - Mathematics - fractions - Version 2 - Answer sheet". Tick "Background graphics" there for a faint PrepPilot behind the text. If a browser still adds its own date and address, switch off "Headers and footers" there.
+
+The labels on both sheets are in the language of the exam. The sheets are in [`components/print-sheets.js`](components/print-sheets.js).
+
+## Deleting an account
+On the **Account** page, parents can delete their account with all exams. They enter their password again, and nothing can be brought back. The shared demo account cannot be deleted.
+
+- The server needs `SUPABASE_SECRET_KEY` for this, in `.env.local` and on Vercel. Without it, everything else works and deleting says that it is not available.
+- The check and the order of the steps are in [`lib/delete-account.js`](lib/delete-account.js). Only `/api/delete-account` may use the secret key.
+- To try it, create a new account. Don't use one with exams you want to keep.
+
 ## Automatic sign-out
 After 5 hours without use, a parent is signed out on that device, because children may use the same computer. The sign-in page explains it and leads back to the wanted page. Pages left open change to the sign-in page by themselves.
 
@@ -140,7 +155,9 @@ Secrets are added on Vercel only, never in the repo. `DEMO_USER_PASSWORD` is not
 | Automatic sign-out after 5 hours without use | ✅ |
 | Check an exam: edit, approve, more versions, delete | ✅ |
 | Real AI questions | ⏳ |
-| Print, delete account | ⏳ |
+| Print the question paper and the answer sheet | ✅ |
+| Progress bar from the form to the paper | ✅ |
+| Delete account | ✅ |
 | Tests, evals, observability | ⏳ |
 
 ## Project docs

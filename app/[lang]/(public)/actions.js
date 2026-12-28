@@ -2,10 +2,11 @@
 
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { emailError, signInError, signUpError } from "@/lib/auth-messages";
 import { createClient } from "@/lib/supabase/server";
 import { readPassword, readText } from "@/lib/form-data";
 import { lastUseCookie } from "@/lib/last-use";
-import { MIN_PASSWORD_LENGTH } from "@/lib/password";
+import { newPasswordError } from "@/lib/password";
 import { cleanName, isDemoAccount, isNameTooLong, toUserData } from "@/lib/profile";
 import { openedResetLink } from "@/lib/reset-link";
 import { safeNext } from "@/lib/safe-next";
@@ -21,15 +22,15 @@ export async function signIn(_prevState, formData) {
   const password = readPassword(formData, "password");
   const next = safeNext(readText(formData, "next"));
 
-  if (!email || !password) {
-    return { error: messages.enterEmailAndPassword, email };
+  const problem = emailError(email, messages) ?? (password ? null : messages.enterPassword);
+  if (problem) {
+    return { error: problem, email };
   }
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) {
-    // One message for every failure, so nobody can find out which emails have an account.
-    return { error: messages.wrongLogin, email };
+    return { error: signInError(error, messages), email };
   }
 
   await startLastUse();
@@ -44,7 +45,8 @@ async function startLastUse() {
 }
 
 export async function signUp(_prevState, formData) {
-  const { messages } = await getRequestTexts();
+  const texts = await getRequestTexts();
+  const { messages } = texts;
   const email = readText(formData, "email");
   const password = readPassword(formData, "password");
   const firstName = cleanName(readText(formData, "firstName"));
@@ -55,11 +57,9 @@ export async function signUp(_prevState, formData) {
   if (isNameTooLong(firstName) || isNameTooLong(lastName)) {
     return { error: messages.nameTooLong, ...typed };
   }
-  if (!email) {
-    return { error: messages.enterEmail, ...typed };
-  }
-  if (password.length < MIN_PASSWORD_LENGTH) {
-    return { error: messages.passwordTooShort, ...typed };
+  const problem = emailError(email, messages) ?? (password ? newPasswordError(password, texts) : messages.enterPassword);
+  if (problem) {
+    return { error: problem, ...typed };
   }
 
   const supabase = await createClient();
@@ -70,16 +70,12 @@ export async function signUp(_prevState, formData) {
   });
 
   if (error) {
-    if (error.code === "user_already_exists" || error.code === "email_exists") {
-      return { error: messages.accountExists, ...typed };
-    }
-    if (error.code === "weak_password") {
-      return { error: messages.weakPassword, ...typed };
-    }
-    if (error.code === "email_address_invalid" || error.code === "validation_failed") {
-      return { error: messages.invalidEmail, ...typed };
-    }
-    return { error: messages.signUpFailed, ...typed };
+    return { error: signUpError(error, messages), ...typed };
+  }
+  // With "Confirm email" turned on, Supabase reports an existing account only
+  // like this: a user without any way to sign in.
+  if (!data.session && data.user?.identities?.length === 0) {
+    return { error: messages.accountExists, ...typed };
   }
 
   // With "Confirm email" turned on in Supabase there is no session yet.
@@ -119,8 +115,9 @@ async function siteOrigin() {
 export async function requestPasswordReset(_prevState, formData) {
   const { messages } = await getRequestTexts();
   const email = readText(formData, "email");
-  if (!email) {
-    return { error: messages.enterEmail };
+  const problem = emailError(email, messages);
+  if (problem) {
+    return { error: problem, email };
   }
 
   const supabase = await createClient();
@@ -134,11 +131,13 @@ export async function requestPasswordReset(_prevState, formData) {
 }
 
 export async function updatePassword(_prevState, formData) {
-  const { messages } = await getRequestTexts();
+  const texts = await getRequestTexts();
+  const { messages } = texts;
   const password = readPassword(formData, "password");
 
-  if (password.length < MIN_PASSWORD_LENGTH) {
-    return { error: messages.newPasswordTooShort };
+  const problem = password ? newPasswordError(password, texts) : messages.enterPassword;
+  if (problem) {
+    return { error: problem };
   }
 
   const supabase = await createClient();

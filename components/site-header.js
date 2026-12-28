@@ -16,7 +16,7 @@ export async function SiteHeader() {
   ];
 
   return (
-    <header className="sticky top-0 z-10 border-b bg-background">
+    <header className="sticky top-0 z-10 border-b bg-background print:hidden">
       {/* On phones the nav links get their own row below the logo. */}
       <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-2 px-4 py-2 sm:h-18 sm:flex-nowrap sm:gap-x-6 sm:py-0">
         <Brand label={header.home} />

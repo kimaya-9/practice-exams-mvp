@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { Plus, Printer } from "lucide-react";
 import { FormMessage } from "@/components/auth-form";
 import { EmptyExams } from "@/components/empty-exams";
 import { ExamList } from "@/components/exam-list";
@@ -8,7 +8,7 @@ import { ExamNotice } from "@/components/exam-notice";
 import { Greeting } from "@/components/greeting";
 import { PageLinks } from "@/components/page-links";
 import { buttonVariants } from "@/components/ui/button";
-import { groupVersions, justApproved, pageOfExams, versionName } from "@/lib/exam-view";
+import { groupVersions, justApproved, pageOfExams, printAddress, versionName } from "@/lib/exam-view";
 import { readName } from "@/lib/profile";
 import { createClient } from "@/lib/supabase/server";
 import { getTexts } from "@/lib/texts";
@@ -72,7 +72,12 @@ async function ParentExams({ searchParams }) {
         <ExamNotice
           title={exam.approving.doneTitle}
           text={exam.approving.doneText.replace("{name}", () => versionName(approved, exam))}
-        />
+        >
+          <Link href={printAddress(approved.id)} className={cn(buttonVariants({ size: "lg" }), "my-1")}>
+            <Printer aria-hidden="true" />
+            {exam.printing.open}
+          </Link>
+        </ExamNotice>
       )}
       <ExamList groups={groups} texts={exam} />
       <PageLinks page={page} pages={pages} texts={myExams.pages} />

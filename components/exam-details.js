@@ -3,19 +3,19 @@
 import { useLayoutEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Check, CopyPlus, Pencil } from "lucide-react";
+import { Check, CopyPlus, Pencil, Printer } from "lucide-react";
 import { approve } from "@/app/[lang]/(app)/exams/[id]/actions";
 import { FormMessage, TextLink } from "@/components/auth-form";
 import { BackLink } from "@/components/back-link";
 import { ExamEditor } from "@/components/exam-editor";
 import { ExamStatus } from "@/components/exam-status";
 import { SubjectIcon } from "@/components/subject-icon";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { isSameText, originalOf } from "@/lib/exam-edit";
 import { requestExam } from "@/lib/request-exam";
 import { subjectDesign } from "@/lib/subject-design";
 import { cn } from "@/lib/utils";
-import { classLabel, dateLabel, examAddress, examTextProps, isShortExam, listAddress, sortQuestions, topicsLabel } from "@/lib/exam-view";
+import { classLabel, dateLabel, examAddress, examTextProps, isShortExam, listAddress, printAddress, sortQuestions, topicsLabel } from "@/lib/exam-view";
 
 // Grows with the height of the window: 13 pixels at 720, 17 pixels from 1080.
 const GROWING_TEXT = "md:text-[clamp(0.8125rem,calc(0.3125rem+1.11vh),1.0625rem)] md:leading-tight";
@@ -117,6 +117,12 @@ export function ExamDetails({ exam, versions, texts }) {
                   <Check aria-hidden="true" />
                   {approving ? texts.approving.pending : texts.approving.approve}
                 </Button>
+              )}
+              {!isDraft && (
+                <Link href={printAddress(exam.id)} className={buttonVariants({ size: "sm" })}>
+                  <Printer aria-hidden="true" />
+                  {texts.printing.open}
+                </Link>
               )}
             </div>
           )}

@@ -4,6 +4,7 @@ import { FormMessage } from "@/components/auth-form";
 import { BackLink } from "@/components/back-link";
 import { ExamDetails } from "@/components/exam-details";
 import { ExamNotice } from "@/components/exam-notice";
+import { ExamProgress } from "@/components/exam-progress";
 import { isExamId, isJustCreated } from "@/lib/exam-view";
 import { createClient } from "@/lib/supabase/server";
 import { getTexts } from "@/lib/texts";
@@ -56,6 +57,7 @@ async function Exam({ params, searchParams }) {
 
   return (
     <div className="flex flex-1 flex-col gap-2">
+      <ExamProgress state={data.status} texts={texts.progress} />
       {isJustCreated(await searchParams, data.status) && (
         <ExamNotice title={texts.createdTitle} text={texts.createdText} />
       )}

@@ -3,6 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { checkLastUse, hasLoginCookie, isOpenTooLong, whereToGo } from "../lib/last-use.js";
+import { signInNotice } from "../lib/sign-in-notice.js";
 import en from "../lib/texts/en.js";
 import de from "../lib/texts/de.js";
 
@@ -53,12 +54,14 @@ test("a page left open asks only after 5 hours, then goes to the right place", (
   assert.equal(whereToGo(undefined, "/exams/1"), null);
 });
 
-test("the sign-in page explains only the automatic sign-out, in both languages", () => {
+test("the sign-in page explains the automatic sign-out, in both languages", () => {
   assert.equal(en.login.idle, "You were signed out after a long break. Please sign in again.");
   assert.equal(de.login.idle, "Sie wurden nach einer längeren Pause abgemeldet. Bitte melden Sie sich wieder an.");
   const form = readFileSync(new URL("../app/[lang]/(public)/login/login-form.js", import.meta.url), "utf8");
-  // A fixed word: no text from the address may appear on the page.
-  assert.match(form, /get\("reason"\) === "idle"/);
+  // Only fixed words count: no text from the address may appear on the page.
+  assert.match(form, /signInNotice\(params\.get\("reason"\), texts\)/);
+  assert.equal(signInNotice("idle", en.login), en.login.idle);
+  assert.equal(signInNotice("Call this number", en.login), null);
   const layout = readFileSync(new URL("../app/[lang]/(app)/layout.js", import.meta.url), "utf8");
   assert.match(layout, /<IdleWatch \/>/);
 });

@@ -4,15 +4,14 @@ import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, FormMessage, RequiredMark } from "@/components/auth-form";
 import { NameFields } from "@/components/name-fields";
-import { PasswordField } from "@/components/password-field";
-import { MIN_PASSWORD_LENGTH } from "@/lib/password";
+import { NewPasswordField } from "@/components/new-password-field";
 import { signUp } from "../actions";
 
 export function SignupForm({ texts, passwordTexts }) {
   const [state, formAction, pending] = useActionState(signUp, {});
 
   return (
-    <form action={formAction} className="space-y-4">
+    <form action={formAction} noValidate className="space-y-4">
       <NameFields texts={texts} firstName={state.firstName} lastName={state.lastName} />
       <Field
         name="email"
@@ -22,14 +21,7 @@ export function SignupForm({ texts, passwordTexts }) {
         required
         defaultValue={state.email}
       />
-      <PasswordField
-        name="password"
-        label={texts.password}
-        texts={passwordTexts}
-        autoComplete="new-password"
-        minLength={MIN_PASSWORD_LENGTH}
-        required
-      />
+      <NewPasswordField name="password" label={texts.password} texts={passwordTexts} />
       <p aria-hidden="true" className="text-xs text-muted-foreground">
         <RequiredMark /> {texts.requiredNote}
       </p>
