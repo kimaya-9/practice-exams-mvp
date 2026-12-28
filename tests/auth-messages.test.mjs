@@ -70,6 +70,9 @@ test("a password needs 8 characters, a letter, a number and a special character"
     "abcdef1!": [],
     "größeä1?": [],
     "Pass_word1": [],
+    // Regression: each emoji counted as two characters.
+    "😀😀😀a1!": ["length"],
+    "😀😀😀abc12": [],
   };
   for (const [password, missing] of Object.entries(cases)) assert.deepEqual(missingPasswordRules(password), missing, password);
 });
