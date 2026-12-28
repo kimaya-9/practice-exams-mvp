@@ -37,7 +37,7 @@
 
 ## 4. Finish
 
-- [ ] 4.1 Go through the whole way as the demo parent: create 5 questions, edit one answer, approve, print view with 5 questions and the 5 matching answers
+- [x] 4.1 Go through the whole way as the demo parent: create 5 questions, edit one answer, approve, print view with 5 questions and the 5 matching answers
 - [x] 4.2 Update the status in the README; run lint, tests, build and `openspec validate --all --strict --no-interactive`; verify all pass
 - [x] 4.3 Review the changes for bugs, above all the deletion; verify that each finding is fixed or explained
-- [ ] 4.4 Owner: check `SUPABASE_SECRET_KEY` on Vercel, open the PR, check the Preview, then merge
+- [x] 4.4 Owner: check `SUPABASE_SECRET_KEY` on Vercel, open the PR, check the Preview, then merge

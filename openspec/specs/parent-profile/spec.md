@@ -36,11 +36,15 @@ A signed-in parent SHALL be able to add, change or remove their first and last n
 - **THEN** a success message appears and the greeting on "My exams" uses the new name
 
 ### Requirement: Change the password
-A signed-in parent SHALL be able to change their password on `/account` by entering the current password and a new one of at least 8 characters. Afterwards the parent SHALL stay signed in on this device and be signed out on all others. Setting a new password without the current one SHALL only be possible within 15 minutes after opening a valid reset link, and only once per link.
+A signed-in parent SHALL be able to change their password on `/account` by entering the current password and a new one that follows the rule for sign-up. Afterwards the parent SHALL stay signed in on this device and be signed out on all others. Setting a new password without the current one SHALL only be possible within 15 minutes after opening a valid reset link, and only once per link.
 
 #### Scenario: Password changed
 - **WHEN** a parent enters the correct current password and a valid new password
 - **THEN** a success message appears, and signing in works with the new password but not with the old one
+
+#### Scenario: New password breaks the rule
+- **WHEN** a parent enters a new password without a special character
+- **THEN** the password stays unchanged and the message names what is missing
 
 #### Scenario: Wrong current password
 - **WHEN** a parent enters a wrong current password
@@ -55,8 +59,12 @@ A signed-in parent SHALL be able to change their password on `/account` by enter
 - **THEN** no password can be changed there without a new link
 
 ### Requirement: Demo account stays unchanged
-The shared demo account SHALL NOT be able to change its name or password in the app. The account page SHALL explain why.
+The shared demo account SHALL NOT be able to change its name or password or to delete itself in the app. The account page SHALL explain why.
 
 #### Scenario: Demo account settings
 - **WHEN** someone signed in with the demo account opens `/account`
-- **THEN** the page explains that the demo account cannot be changed, and no change is accepted by the server, also not through a reset link
+- **THEN** the page explains that the demo account cannot be changed or deleted, and no change is accepted by the server, also not through a reset link
+
+#### Scenario: Demo account cannot be deleted
+- **WHEN** someone signed in with the demo account sends the request to delete the account with the correct password
+- **THEN** the server refuses it, and the demo account and its exams stay

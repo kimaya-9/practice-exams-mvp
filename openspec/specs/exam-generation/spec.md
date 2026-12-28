@@ -79,17 +79,6 @@ The empty topics field SHALL show an example that fits the chosen class and subj
 - **WHEN** a parent pastes a list with one topic per line
 - **THEN** each line becomes a topic of its own
 
-### Requirement: What happens next
-Below the form, `/exams/new` SHALL explain in three steps that a draft is created, that the parent checks it, and that it is then printed.
-
-#### Scenario: Steps on a phone
-- **WHEN** a parent opens `/exams/new` on a screen 375 pixels wide
-- **THEN** the three steps are shown below the form, one under the other
-
-#### Scenario: Steps on a computer
-- **WHEN** a parent opens `/exams/new` on a screen 1280 pixels wide
-- **THEN** the form uses the full width of the page and the three steps are shown below it in one row
-
 ### Requirement: Creating an exam
 When a signed-in parent submits valid values, the system SHALL save one exam with status `draft` and version 1, together with exactly the requested number of questions, numbered from 1, each with an answer. Then it SHALL open the page of that exam.
 
@@ -151,3 +140,18 @@ In demo mode there SHALL be at least 15 kinds of sample questions per language, 
 #### Scenario: Marked as samples
 - **WHEN** any kind of sample question is shown
 - **THEN** its question and its answer say that they are samples, in the language of the exam
+
+### Requirement: Form fits a laptop screen
+On a laptop screen of 1280 by 720 pixels, `/exams/new` SHALL fit without scrolling in both languages, also with a few topics and with the messages for empty fields. The form SHALL be narrower than the header and use the height of a laptop window; on taller screens, a small empty space MAY stay below it. The gaps between the rows SHALL stay small and even; the empty field for the topics SHALL have at most 4 lines. Many topics or a phone screen MAY make the page scroll.
+
+#### Scenario: Opening the form on a laptop
+- **WHEN** a parent opens `/exams/new` on a screen of 1280 by 720 pixels
+- **THEN** every field and the button "Create exam" are visible, and the page does not scroll
+
+#### Scenario: Large screen
+- **WHEN** a parent opens `/exams/new` on a screen of 1920 by 950 pixels
+- **THEN** only a small space stays empty below the form, the gaps between the rows are as small as on a laptop, and the page does not scroll
+
+#### Scenario: Empty form submitted
+- **WHEN** the parent submits the empty form on this screen
+- **THEN** all messages and the button are visible, and the page does not scroll
